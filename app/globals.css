@@ -2982,3 +2982,8 @@ canvas {
     transform: none;
   }
 }
+
+/* =========================================================
+   2026 Upgrade: Apple Liquid Glass overlay
+   ========================================================= */
+@import "../styles/apple-liquid-glass.css";

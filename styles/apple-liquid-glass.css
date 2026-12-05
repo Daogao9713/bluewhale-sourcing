@@ -1,0 +1,264 @@
+/* ==========================================================================
+   Apple-Grade Liquid Glass UI Upgrade for bluewhale-sourcing
+   Usage: Import at the end of `app/globals.css`:
+     @import "../styles/apple-liquid-glass.css";
+   ========================================================================== */
+
+:root {
+  /* Apple-inspired Liquid Glass Tokens */
+  --apple-glass-bg: rgba(255, 255, 255, 0.64);
+  --apple-glass-bg-elevated: rgba(255, 255, 255, 0.78);
+  --apple-glass-bg-soft: rgba(255, 255, 255, 0.46);
+  --apple-glass-dark-bg: rgba(11, 20, 36, 0.68);
+  --apple-glass-dark-elevated: rgba(11, 20, 36, 0.82);
+
+  --apple-glass-border: rgba(255, 255, 255, 0.58);
+  --apple-glass-border-subtle: rgba(255, 255, 255, 0.34);
+  --apple-glass-dark-border: rgba(255, 255, 255, 0.16);
+
+  --apple-glass-blur: 28px;
+  --apple-glass-blur-soft: 18px;
+  --apple-glass-sat: 185%;
+
+  --apple-glass-shadow:
+    0 12px 36px -10px rgba(7, 16, 29, 0.14),
+    0 2px 8px -2px rgba(7, 16, 29, 0.06),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.75),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.22);
+
+  --apple-glass-shadow-hover:
+    0 22px 48px -12px rgba(7, 16, 29, 0.20),
+    0 6px 16px -4px rgba(7, 16, 29, 0.08),
+    inset 0 1.5px 0 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.28);
+
+  --apple-glass-dark-shadow:
+    0 18px 44px -12px rgba(2, 6, 14, 0.55),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+
+  --apple-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Override existing XY glass tokens seamlessly */
+  --xy-glass-white: var(--apple-glass-bg);
+  --xy-glass-white-strong: var(--apple-glass-bg-elevated);
+  --xy-glass-soft: var(--apple-glass-bg-soft);
+  --xy-glass-dark: var(--apple-glass-dark-bg);
+  --xy-glass-dark-strong: var(--apple-glass-dark-elevated);
+  --xy-glass-line: var(--apple-glass-border);
+  --xy-glass-line-soft: var(--apple-glass-border-subtle);
+  --xy-glass-line-dark: var(--apple-glass-dark-border);
+  --xy-glass-blur: var(--apple-glass-blur);
+  --xy-glass-blur-soft: var(--apple-glass-blur-soft);
+  --xy-glass-saturation: var(--apple-glass-sat);
+  --xy-glass-shadow: var(--apple-glass-shadow);
+  --xy-glass-shadow-hover: var(--apple-glass-shadow-hover);
+  --xy-glass-shadow-dark: var(--apple-glass-dark-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   Core Frosted Surfaces (Upgrades existing .xy-glass* classes)
+   -------------------------------------------------------------------------- */
+.xy-glass,
+.apple-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.52) 100%
+  );
+  backdrop-filter: blur(var(--apple-glass-blur)) saturate(var(--apple-glass-sat));
+  -webkit-backdrop-filter: blur(var(--apple-glass-blur)) saturate(var(--apple-glass-sat));
+  border: 1px solid var(--apple-glass-border);
+  box-shadow: var(--apple-glass-shadow);
+}
+
+.xy-glass-soft,
+.apple-glass-soft {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.36) 100%
+  );
+  backdrop-filter: blur(var(--apple-glass-blur-soft)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--apple-glass-blur-soft)) saturate(165%);
+  border: 1px solid var(--apple-glass-border-subtle);
+  box-shadow:
+    0 8px 24px -8px rgba(7, 16, 29, 0.10),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.65);
+}
+
+.xy-glass-dark,
+.apple-glass-dark {
+  background: linear-gradient(
+    145deg,
+    rgba(16, 28, 48, 0.74) 0%,
+    rgba(7, 16, 29, 0.62) 100%
+  );
+  backdrop-filter: blur(var(--apple-glass-blur)) saturate(175%);
+  -webkit-backdrop-filter: blur(var(--apple-glass-blur)) saturate(175%);
+  border: 1px solid var(--apple-glass-dark-border);
+  box-shadow: var(--apple-glass-dark-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   Interactive Liquid Glass Cards
+   -------------------------------------------------------------------------- */
+.xy-glass-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.42s var(--apple-spring),
+    box-shadow 0.42s var(--apple-spring),
+    border-color 0.3s ease,
+    background 0.3s ease;
+  will-change: transform;
+}
+
+.xy-glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0) 62%,
+    rgba(255, 180, 0, 0.08) 100%
+  );
+  opacity: 0.75;
+  transition: opacity 0.35s ease;
+}
+
+.xy-glass-card:hover {
+  transform: translateY(-4px) scale(1.005);
+  box-shadow: var(--apple-glass-shadow-hover);
+  border-color: rgba(255, 255, 255, 0.84);
+}
+
+.xy-glass-card:hover::before {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Apple-Style Sticky Navigation Bar & Active Pill
+   -------------------------------------------------------------------------- */
+.apple-glass-navbar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 4px 24px -6px rgba(7, 16, 29, 0.08),
+    inset 0 -1px 0 0 rgba(7, 16, 29, 0.05);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.apple-glass-navbar.is-scrolled {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 10px 32px -8px rgba(7, 16, 29, 0.14),
+    inset 0 -1px 0 0 rgba(7, 16, 29, 0.08);
+}
+
+.xy-nav-active-glass {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(244, 246, 249, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 4px 12px -3px rgba(7, 16, 29, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  color: var(--xy-ink, #07101d);
+}
+
+.xy-mobile-glass-menu {
+  background: linear-gradient(
+    165deg,
+    rgba(248, 250, 252, 0.88) 0%,
+    rgba(238, 242, 247, 0.82) 100%
+  );
+  backdrop-filter: blur(36px) saturate(195%);
+  -webkit-backdrop-filter: blur(36px) saturate(195%);
+}
+
+/* --------------------------------------------------------------------------
+   Floating AI Modal & Orb Liquid Glass Polish
+   -------------------------------------------------------------------------- */
+.xy-ai-orb {
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow:
+    0 14px 34px -8px rgba(7, 16, 29, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+  transition: transform 0.35s var(--apple-spring), box-shadow 0.35s var(--apple-spring);
+}
+
+.xy-ai-orb:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.xy-ai-modal {
+  backdrop-filter: blur(34px) saturate(190%);
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  box-shadow:
+    0 28px 70px -16px rgba(7, 16, 29, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+/* --------------------------------------------------------------------------
+   Unified Accessible Focus Ring (CTA & Interactive Controls)
+   -------------------------------------------------------------------------- */
+.xy-glass-card:focus-visible,
+.apple-glass-navbar a:focus-visible,
+.apple-glass-navbar button:focus-visible,
+.xy-ai-orb:focus-visible {
+  outline: 2px solid var(--xy-orange, #ffb400);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Browser Fallbacks & Accessibility
+   -------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .xy-glass,
+  .xy-glass-soft,
+  .apple-glass-navbar,
+  .xy-mobile-glass-menu {
+    background: rgba(255, 255, 255, 0.96);
+  }
+  .xy-glass-dark {
+    background: rgba(11, 20, 36, 0.95);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .xy-glass,
+  .xy-glass-soft,
+  .apple-glass-navbar,
+  .xy-mobile-glass-menu,
+  .xy-ai-modal {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.96);
+  }
+  .xy-glass-dark {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(11, 20, 36, 0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-glass-card,
+  .xy-ai-orb {
+    transition: none;
+  }
+  .xy-glass-card:hover,
+  .xy-ai-orb:hover {
+    transform: none;
+  }
+}

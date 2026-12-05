@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";import Image from "next/image";import {useEffect,useState} from "react";import XingyueyangHeader from "@/components/XingyueyangHeader";import FloatingAI from "@/components/FloatingAI";import Reveal from "@/components/Reveal";import {company} from "@/lib/xingyueyang";
+import Link from "next/link";import Image from "next/image";import {useEffect,useState} from "react";import AppleGlassHeader from "@/components/ui/AppleGlassHeader";import FloatingAILazy from "@/components/ui/FloatingAILazy";import Reveal from "@/components/Reveal";import {company} from "@/lib/xingyueyang";
 const industries=["炼油","化工","煤电","制药","烟草","农业"];
 type HomeProduct={id?:string;slug?:string;model?:string;name?:string;image_url?:string;subtitle?:string;description?:string}; type HomeNews={id?:string;slug?:string;published_at?:string;title?:string;summary?:string;excerpt?:string}; type HomeCase={id?:string;slug?:string;image_url?:string;title?:string;industry?:string;summary?:string};
 const solutions=[["01","在线检测","将光谱检测能力部署到生产现场，实现连续感知与过程分析。","ONLINE"],["02","科学仪器","台式、便携、手持与在线设备覆盖不同检测形态。","INSTRUMENT"],["03","智能算法","把光谱信号转换为质量、成分与过程判断信息。","ALGORITHM"],["04","系统连接","为 MES、ERP 与企业数据平台保留标准化集成方向。","CONNECT"]];
@@ -7,7 +7,7 @@ export default function Home(){
  const [products,setProducts]=useState<HomeProduct[]>([]),[news,setNews]=useState<HomeNews[]>([]),[cases,setCases]=useState<HomeCase[]>([]);
  useEffect(()=>{Promise.all([fetch("/api/products?featured=1",{cache:"no-store"}).then(r=>r.json()),fetch("/api/news?limit=3",{cache:"no-store"}).then(r=>r.json()),fetch("/api/cases?featured=1",{cache:"no-store"}).then(r=>r.json()).catch(()=>({cases:[]}))]).then(([p,n,c])=>{setProducts(p.products||[]);setNews(n.news||[]);setCases(c.cases||[])}).catch(()=>{})},[]);
  const lead=products.find(p=>p.image_url)||products[0];
- return <main className="min-h-screen bg-[#f4f5f6]"><XingyueyangHeader/>
+ return <main className="min-h-screen bg-[#f4f5f6]"><AppleGlassHeader/>
  <section className="relative overflow-hidden bg-[#07111f] text-white">
   <div className="absolute inset-0 opacity-70 [background-image:linear-gradient(rgba(255,255,255,.028)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.028)_1px,transparent_1px)] [background-size:54px_54px]"/>
   <div className="absolute right-[4%] top-[7%] h-[420px] w-[420px] rounded-full border border-amber-300/10 lg:h-[520px] lg:w-[520px]"/><div className="absolute right-[12%] top-[15%] h-[280px] w-[280px] rounded-full border border-cyan-200/10 lg:h-[360px] lg:w-[360px]"/>
@@ -38,5 +38,5 @@ export default function Home(){
   联系技术团队 →
 </Link></div></section>
  <footer className="bg-white"><div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 lg:grid-cols-3 lg:px-8"><div><b>{company.nameZh}</b><div className="mt-1 text-[10px] tracking-[.2em] text-slate-400">UNIVERSE TECH</div><p className="mt-4 text-sm leading-7 text-slate-500">{company.tagline}</p></div><div className="text-sm leading-7 text-slate-500"><b className="text-slate-950">业务联系</b><div className="mt-3">{company.contact} · {company.phone}</div><div>业务 QQ：{company.qq}</div></div><div className="text-sm leading-7 text-slate-500"><b className="text-slate-950">公司地址</b><div className="mt-3">{company.address}</div></div></div></footer>
- <FloatingAI/></main>
+ <FloatingAILazy/></main>
 }

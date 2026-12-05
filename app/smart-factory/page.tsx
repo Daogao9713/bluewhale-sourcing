@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import FactoryConsole from '@/components/factory/FactoryConsole';
+import FactoryConsoleClient from './FactoryConsoleClient';
 
 export const metadata: Metadata = {
   title: '智慧工厂 · 3D 冲压产线交互演示',
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function SmartFactoryPage() {
-  return <FactoryConsole />;
+  return <FactoryConsoleClient />;
 }
