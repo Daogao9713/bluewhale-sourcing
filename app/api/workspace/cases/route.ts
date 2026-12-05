@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
 
-type WorkspaceAuthResult = ReturnType<typeof verifyWorkspaceKey>;
+type WorkspaceAuthFailure = Extract<ReturnType<typeof verifyWorkspaceKey>, { ok: false }>;
 
-const no = (a: WorkspaceAuthResult) =>
+const no = (a: WorkspaceAuthFailure) =>
   NextResponse.json(
     { error: a.error },
     { status: a.status }

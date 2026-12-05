@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Migration table-name sanity check
+        run: |
+          if grep -rnE "public\.(products|cases|news)\b" supabase/migrations/; then
+            echo "ERROR: Use actual table names (xy_products, xy_cases, company_news) in migrations."
+            exit 1
+          fi
+
+      - name: Build Next.js application
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: placeholder-service-role-key
+          BLUEWHALE_ADMIN_KEY: ci-admin-key-placeholder
+          WORKSPACE_SESSION_SECRET: ci-session-secret-placeholder-distinct
+        run: npm run build

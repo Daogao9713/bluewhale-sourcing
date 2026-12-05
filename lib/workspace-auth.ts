@@ -1,280 +1,139 @@
-import "server-only";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
-import {
-  createHmac,
-  timingSafeEqual,
-} from "node:crypto";
-
-export const WORKSPACE_COOKIE =
-  "bluewhale_workspace_session";
-
-const SESSION_TTL_SECONDS = 60 * 60 * 12;
+export const WORKSPACE_COOKIE = "bluewhale_workspace_session";
+export const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 const SESSION_VERSION = "v1";
 
-function configuredKey() {
-  return (
-    process.env.BLUEWHALE_ADMIN_KEY?.trim() ||
-    ""
-  );
+function configuredKey(): string {
+  return process.env.BLUEWHALE_ADMIN_KEY?.trim() || "";
 }
 
-function safeEqual(a: string, b: string) {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
+function sessionSecret(): string {
+  const explicit = process.env.WORKSPACE_SESSION_SECRET?.trim() || "";
+  const adminKey = configuredKey();
 
-  if (left.length !== right.length) {
-    return false;
-  }
-
-  return timingSafeEqual(left, right);
-}
-
-function sessionSecret() {
-  /*
-   * X0.45 compatibility:
-   *
-   * Use a dedicated session secret when configured.
-   * Fall back to the existing admin key so current
-   * deployments do not immediately break.
-   *
-   * Production should configure:
-   * WORKSPACE_SESSION_SECRET
-   */
-  return (
-    process.env.WORKSPACE_SESSION_SECRET?.trim() ||
-    configuredKey()
-  );
-}
-
-function sign(payload: string) {
-  const secret = sessionSecret();
-
-  if (!secret) {
-    return "";
-  }
-
-  return createHmac("sha256", secret)
-    .update(payload)
-    .digest("base64url");
-}
-
-function cookieValue(
-  req: Request,
-  name: string
-) {
-  const raw =
-    req.headers.get("cookie") || "";
-
-  for (const part of raw.split(";")) {
-    const [key, ...rest] =
-      part.trim().split("=");
-
-    if (key === name) {
-      try {
-        return decodeURIComponent(
-          rest.join("=")
-        );
-      } catch {
-        return "";
-      }
+  if (process.env.NODE_ENV === "production") {
+    // Production: require explicit WORKSPACE_SESSION_SECRET distinct from BLUEWHALE_ADMIN_KEY
+    if (!explicit || (adminKey && explicit === adminKey)) {
+      return "";
     }
+    return explicit;
   }
 
-  return "";
+  // Local development convenience fallback with distinct suffix
+  if (explicit) return explicit;
+  return adminKey ? `${adminKey}:dev-session-only` : "";
 }
 
-/* =========================================================
-   Session
-   ========================================================= */
+function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf8");
+  const bufB = Buffer.from(b, "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
 
-export function createWorkspaceSession() {
+function sign(payload: string): string {
   const secret = sessionSecret();
+  if (!secret) return "";
+  return createHmac("sha256", secret).update(payload).digest("base64url");
+}
 
+export function createWorkspaceSession(): string {
+  const secret = sessionSecret();
   if (!secret) {
     throw new Error(
-      "Workspace session secret is not configured."
+      "WORKSPACE_SESSION_SECRET is missing or matches BLUEWHALE_ADMIN_KEY."
     );
   }
-
-  const issuedAt = Math.floor(
-    Date.now() / 1000
-  );
-
-  const expiresAt =
-    issuedAt + SESSION_TTL_SECONDS;
-
-  const payload = [
-    SESSION_VERSION,
-    issuedAt,
-    expiresAt,
-  ].join(".");
-
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const expiresAt = issuedAt + SESSION_TTL_SECONDS;
+  const payload = `${SESSION_VERSION}.${issuedAt}.${expiresAt}`;
   const signature = sign(payload);
-
   return `${payload}.${signature}`;
 }
 
-function verifyWorkspaceSession(
-  token: string
-) {
-  if (!token) {
-    return false;
-  }
-
+export function verifyWorkspaceSession(token: string | undefined | null): boolean {
+  if (!token || !sessionSecret()) return false;
   const parts = token.split(".");
+  if (parts.length !== 4) return false;
 
-  if (parts.length !== 4) {
-    return false;
-  }
-
-  const [
-    version,
-    issuedAtRaw,
-    expiresAtRaw,
-    providedSignature,
-  ] = parts;
-
-  if (version !== SESSION_VERSION) {
-    return false;
-  }
+  const [version, issuedAtRaw, expiresAtRaw, providedSignature] = parts;
+  if (version !== SESSION_VERSION) return false;
 
   const issuedAt = Number(issuedAtRaw);
   const expiresAt = Number(expiresAtRaw);
-
-  if (
-    !Number.isSafeInteger(issuedAt) ||
-    !Number.isSafeInteger(expiresAt)
-  ) {
+  if (!Number.isInteger(issuedAt) || !Number.isInteger(expiresAt)) {
     return false;
   }
 
-  const now = Math.floor(
-    Date.now() / 1000
-  );
+  const now = Math.floor(Date.now() / 1000);
+  if (issuedAt > now + 60) return false;
+  if (expiresAt <= now) return false;
+  if (expiresAt - issuedAt > SESSION_TTL_SECONDS) return false;
 
-  if (
-    issuedAt > now + 60 ||
-    expiresAt <= now ||
-    expiresAt <= issuedAt
-  ) {
-    return false;
-  }
+  const expectedSignature = sign(`${version}.${issuedAtRaw}.${expiresAtRaw}`);
+  if (!expectedSignature) return false;
 
-  /*
-   * Do not accept a token whose lifetime is longer
-   * than the server's configured session lifetime.
-   */
-  if (
-    expiresAt - issuedAt >
-    SESSION_TTL_SECONDS
-  ) {
-    return false;
-  }
-
-  const payload = [
-    version,
-    issuedAtRaw,
-    expiresAtRaw,
-  ].join(".");
-
-  const expectedSignature =
-    sign(payload);
-
-  if (
-    !expectedSignature ||
-    !providedSignature
-  ) {
-    return false;
-  }
-
-  return safeEqual(
-    providedSignature,
-    expectedSignature
-  );
+  return safeEqual(expectedSignature, providedSignature);
 }
 
-/* =========================================================
-   Workspace authentication
-   ========================================================= */
+function parseCookie(req: Request, name: string): string | undefined {
+  const cookieHeader = req.headers.get("cookie");
+  if (!cookieHeader) return undefined;
 
-export function verifyWorkspaceKey(
-  req: Request
-) {
-  const expected = configuredKey();
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    if (k === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return undefined;
+}
 
-  if (!expected) {
+export function verifyWorkspaceKey(req: Request):
+  | { ok: true }
+  | { ok: false; status: number; error: string } {
+  const adminKey = configuredKey();
+  if (!adminKey) {
     return {
-      ok: false as const,
+      ok: false,
+      status: 503,
+      error: "Workspace admin key is not configured.",
+    };
+  }
+
+  if (!sessionSecret()) {
+    return {
+      ok: false,
       status: 503,
       error:
-        "Workspace admin key is not configured.",
+        "WORKSPACE_SESSION_SECRET must be configured and distinct from BLUEWHALE_ADMIN_KEY.",
     };
   }
 
-  /*
-   * Keep x-admin-key support for internal/API
-   * compatibility.
-   *
-   * Browser authentication should use the signed
-   * HttpOnly session cookie.
-   */
-  const headerKey =
-    req.headers
-      .get("x-admin-key")
-      ?.trim() || "";
-
-  if (
-    headerKey &&
-    safeEqual(headerKey, expected)
-  ) {
-    return {
-      ok: true as const,
-      status: 200,
-      error: "",
-    };
+  const headerKey = req.headers.get("x-admin-key")?.trim();
+  if (headerKey && safeEqual(headerKey, adminKey)) {
+    return { ok: true };
   }
 
-  const sessionToken = cookieValue(
-    req,
-    WORKSPACE_COOKIE
-  );
-
-  if (
-    !verifyWorkspaceSession(
-      sessionToken
-    )
-  ) {
-    return {
-      ok: false as const,
-      status: 401,
-      error: "Unauthorized",
-    };
+  const sessionToken = parseCookie(req, WORKSPACE_COOKIE);
+  if (verifyWorkspaceSession(sessionToken)) {
+    return { ok: true };
   }
 
-  return {
-    ok: true as const,
-    status: 200,
-    error: "",
-  };
+  return { ok: false, status: 401, error: "Unauthorized" };
 }
 
-export function verifyWorkspacePassword(
-  value: unknown
-) {
-  const expected = configuredKey();
-
-  const candidate =
-    typeof value === "string"
-      ? value.trim()
-      : "";
-
-  return Boolean(
-    expected &&
-      candidate &&
-      safeEqual(candidate, expected)
-  );
+export function verifyWorkspacePassword(value: unknown): boolean {
+  const adminKey = configuredKey();
+  if (!adminKey) return false;
+  const candidate = String(value ?? "").trim();
+  if (!candidate) return false;
+  return safeEqual(candidate, adminKey);
 }
 
-export function workspaceSessionMaxAge() {
+export function workspaceSessionMaxAge(): number {
   return SESSION_TTL_SECONDS;
 }

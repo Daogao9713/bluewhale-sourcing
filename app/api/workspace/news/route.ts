@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
+import { parseOptionalImageUrl } from "@/lib/validation/url";
 
 const NEWS_FIELDS = `
   id,slug,title_zh,title_ja,title_en,
@@ -46,26 +47,36 @@ function normalizePublishedAt(value: unknown, status: string) {
   return parsed.toISOString();
 }
 
-function makePayload(body: Record<string, unknown>) {
+function makePayload(body: Record<string, unknown>):
+  | { ok: true; value: Record<string, unknown> }
+  | { ok: false; error: string } {
   const status = typeof body.status === "string" && ["draft", "published", "archived"].includes(body.status)
     ? body.status
     : "draft";
 
+  const coverCheck = parseOptionalImageUrl(body?.cover_url);
+  if (!coverCheck.ok) {
+    return { ok: false, error: coverCheck.error };
+  }
+
   return {
-    slug: slugify(body?.slug),
-    title_zh: text(body?.title_zh, 240),
-    title_ja: text(body?.title_ja, 240),
-    title_en: text(body?.title_en, 240),
-    summary_zh: nullable(body?.summary_zh, 1200),
-    summary_ja: nullable(body?.summary_ja, 1200),
-    summary_en: nullable(body?.summary_en, 1200),
-    content_zh: nullable(body?.content_zh),
-    content_ja: nullable(body?.content_ja),
-    content_en: nullable(body?.content_en),
-    cover_url: nullable(body?.cover_url, 2000),
-    status,
-    published_at: normalizePublishedAt(body?.published_at, status),
-    updated_at: new Date().toISOString(),
+    ok: true,
+    value: {
+      slug: slugify(body?.slug),
+      title_zh: text(body?.title_zh, 240),
+      title_ja: text(body?.title_ja, 240),
+      title_en: text(body?.title_en, 240),
+      summary_zh: nullable(body?.summary_zh, 1200),
+      summary_ja: nullable(body?.summary_ja, 1200),
+      summary_en: nullable(body?.summary_en, 1200),
+      content_zh: nullable(body?.content_zh),
+      content_ja: nullable(body?.content_ja),
+      content_en: nullable(body?.content_en),
+      cover_url: coverCheck.value,
+      status,
+      published_at: normalizePublishedAt(body?.published_at, status),
+      updated_at: new Date().toISOString(),
+    },
   };
 }
 
@@ -114,7 +125,11 @@ export async function POST(req: Request) {
   if (blocked) return blocked;
 
   const body = await req.json();
-  const item = makePayload(body);
+  const payload = makePayload(body);
+  if (!payload.ok) {
+    return NextResponse.json({ success: false, error: payload.error }, { status: 400 });
+  }
+  const item = payload.value;
   if (!item.slug || !item.title_zh) {
     return NextResponse.json({ success: false, error: "Slug and Chinese title are required." }, { status: 400 });
   }
@@ -140,7 +155,11 @@ export async function PATCH(req: Request) {
   const id = text(body?.id, 80);
   if (!id) return NextResponse.json({ success: false, error: "News id is required." }, { status: 400 });
 
-  const item = makePayload(body);
+  const payload = makePayload(body);
+  if (!payload.ok) {
+    return NextResponse.json({ success: false, error: payload.error }, { status: 400 });
+  }
+  const item = payload.value;
   const { data: before } = await db().from("company_news").select(NEWS_FIELDS).eq("id", id).maybeSingle();
   const { data, error } = await db().from("company_news").update(item).eq("id", id).select(NEWS_FIELDS).single();
 

@@ -21,7 +21,8 @@ export default function AppleGlassHeader() {
   const mobileNavId = useId();
 
   useEffect(() => {
-    setMenuOpen(false);
+    const timer = window.setTimeout(() => setMenuOpen(false), 0);
+    return () => window.clearTimeout(timer);
   }, [pathname]);
 
   useEffect(() => {
