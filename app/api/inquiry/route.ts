@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
+import { db } from "@/lib/database/server";
 import {
   RequestValidationError,
   cleanString,
@@ -195,7 +195,7 @@ if (!rateLimit.allowed) {
 
 
     // 1. 先保存到 Supabase
-    const { error: insertError } = await supabaseAdmin
+    const { error: insertError } = await db()
       .from("inquiries")
       .insert({
         company_name: companyName,

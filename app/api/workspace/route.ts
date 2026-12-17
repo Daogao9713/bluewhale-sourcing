@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
+import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
 
 type CreatePayload =
@@ -65,22 +65,22 @@ export async function GET(req: Request) {
       rfqsResult,
       inquiriesResult,
     ] = await Promise.all([
-      supabaseAdmin
+      db()
         .from("projects")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabaseAdmin
+      db()
         .from("suppliers")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabaseAdmin
+      db()
         .from("rfqs")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabaseAdmin
+      db()
         .from("inquiries")
         .select("*")
         .order("created_at", { ascending: false })
@@ -211,7 +211,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { data: inserted, error } = await supabaseAdmin
+    const { data: inserted, error } = await db()
       .from(table)
       .insert(data)
       .select()
