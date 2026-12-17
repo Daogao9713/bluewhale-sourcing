@@ -1,6 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Featured, type Product } from "./Catalog";
+import type { Product } from "./Catalog";
+import { productLink } from "./productLink";
+import { sceneFor } from "./picture";
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Highlights() {
@@ -50,5 +53,39 @@ export default function Highlights() {
     <div className="ux-retry" role="status">
       <Link href="/products">浏览产品中心　→</Link>
     </div>
+  );
+}
+
+function Featured({ items }: { items: Product[] }) {
+  if (!items.length)
+    return (
+      <Link href="/products" className="ux-all">
+        浏览产品中心　→
+      </Link>
+    );
+  return (
+    <section className="ux-featured" aria-label="精选产品">
+      {items.slice(0, 3).map((p, i) => (
+        <Link
+          key={p.slug || i}
+          prefetch={false}
+          href={productLink(p)}
+          className="ux-tile"
+        >
+          <Image
+            unoptimized
+            fill
+            loading="lazy"
+            src={sceneFor(p.model)}
+            alt=""
+          />
+          <div>
+            <b>{p.model || p.category || "产品"}</b>
+            <h2>{p.name}</h2>
+          </div>
+          <span aria-hidden>↗</span>
+        </Link>
+      ))}
+    </section>
   );
 }

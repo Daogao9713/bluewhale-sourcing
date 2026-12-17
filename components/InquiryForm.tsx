@@ -1,8 +1,10 @@
 "use client";
 
 import { draft } from "@/components/xy5/points";
+import { comparisonDraft, clearComparison } from "@/lib/product-comparison";
 import { company } from "@/lib/xingyueyang";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import {
@@ -24,6 +26,11 @@ export default function InquiryForm() {
     const timer = window.setTimeout(() => {
       try {
         const query = new URLSearchParams(window.location.search);
+        if (query.has("compare")) {
+          setSource("产品对比");
+          setAiContext(comparisonDraft(query.get("compare")));
+          return;
+        }
         const selected = draft(query.get("point"));
         if (selected) {
           setSource("电厂测点");
@@ -61,8 +68,8 @@ export default function InquiryForm() {
         }
 
         setAiContext(parsed);
-      } catch (error) {
-        console.error("[InquiryForm:project-context]", error);
+      } catch {
+        // The form also works without browser storage.
       } finally {
         setAiPrefillReady(true);
       }
@@ -114,6 +121,8 @@ export default function InquiryForm() {
       submit: "提交项目咨询",
       submitting: "提交中…",
       fail: "提交失败，请稍后再试。",
+      missing: "对比清单已失效或无法读取。请返回产品中心重新选择，或直接填写需求。",
+      catalog: "返回产品中心",
     },
     ja: {
       company: "会社名",
@@ -131,6 +140,8 @@ export default function InquiryForm() {
       submit: "技術相談を送信",
       submitting: "送信中…",
       fail: "送信に失敗しました。しばらくしてから再度お試しください。",
+      missing: "比較リストを読み込めません。製品を選び直すか、ご要望を直接入力してください。",
+      catalog: "製品一覧に戻る",
     },
     en: {
       company: "Company name",
@@ -148,6 +159,8 @@ export default function InquiryForm() {
       submit: "Submit technical inquiry",
       submitting: "Submitting…",
       fail: "Submission failed. Please try again later.",
+      missing: "The comparison is unavailable or has expired. Select products again or enter your requirements here.",
+      catalog: "Back to products",
     },
   }[lang];
 
@@ -183,20 +196,19 @@ export default function InquiryForm() {
         form.reset();
 
         try {
-          if (!source)
+          if (source === "产品对比")
+            clearComparison(new URLSearchParams(window.location.search).get("compare"));
+          else if (!source)
             window.sessionStorage.removeItem(PROJECT_CONTEXT_STORAGE_KEY);
-        } catch (error) {
-          console.error("[InquiryForm:clear-project-context]", error);
+        } catch {
+          // A storage error must not turn a successful submission into a retry.
         }
 
         router.push("/inquiry/success");
       } else {
-        const errorData = await res.json().catch(() => null);
-        console.error("Submit error:", errorData);
         alert(t.fail);
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
       alert(t.fail);
     } finally {
       setLoading(false);
@@ -208,9 +220,15 @@ export default function InquiryForm() {
 
   return (
     <form
+      method="post"
       onSubmit={handleSubmit}
       className="border border-stone-300 bg-white space-y-6 !rounded-none p-6 sm:p-8 lg:p-10"
     >
+      {source === "产品对比" && !aiContext && (
+        <p role="status" className="border-l-2 border-amber-700 pl-4 text-sm leading-6 text-stone-800">
+          {t.missing} <Link className="underline" href="/products">{t.catalog}</Link>
+        </p>
+      )}
       {aiContext && (
         <div className="!rounded-none border border-amber-200/70 bg-amber-50/60 px-4 py-3">
           <p className="text-xs font-semibold text-amber-800">
@@ -351,7 +369,7 @@ export default function InquiryForm() {
       </div>
 
       <button
-        disabled={loading}
+        disabled={loading || !aiPrefillReady}
         className="w-full !rounded-none bg-[#141225] px-6 py-4 font-semibold text-white transition hover:bg-[#162235] disabled:opacity-60"
       >
         {loading ? t.submitting : t.submit}
