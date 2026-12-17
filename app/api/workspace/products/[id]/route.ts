@@ -1,3 +1,4 @@
+import { readWorkspaceBody } from "@/lib/security/workspace-body";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
@@ -12,7 +13,9 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const b = await req.json();
+  const input = await readWorkspaceBody(req);
+  if (!input.ok) return input.response;
+  const b = input.body;
   const allowed: Record<string, unknown> = {};
 
   for (const k of [
@@ -44,7 +47,7 @@ export async function PATCH(
     .single();
 
   return error
-    ? NextResponse.json({ error: error.message }, { status: 500 })
+    ? NextResponse.json({ error: "Database operation failed." }, { status: 500 })
     : NextResponse.json({ success: true, product: data });
 }
 
@@ -61,6 +64,6 @@ export async function DELETE(
   const { error } = await db().from("xy_products").delete().eq("id", id);
 
   return error
-    ? NextResponse.json({ error: error.message }, { status: 500 })
+    ? NextResponse.json({ error: "Database operation failed." }, { status: 500 })
     : NextResponse.json({ success: true });
 }

@@ -1,3 +1,4 @@
+import { readWorkspaceBody } from "@/lib/security/workspace-body";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
@@ -29,7 +30,7 @@ export async function GET(req: Request) {
 
   if (error) {
     return NextResponse.json(
-      { error: error.message },
+      { error: "Database operation failed." },
       { status: 500 }
     );
   }
@@ -52,7 +53,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    const input = await readWorkspaceBody(req);
+    if (!input.ok) return input.response;
+    const body = input.body;
 
     const title = String(body.title || "").trim();
 
@@ -96,10 +99,8 @@ export async function POST(req: Request) {
       .single();
 
     if (error) {
-      console.error("[workspace/cases POST db]", error);
-
       return NextResponse.json(
-        { error: error.message },
+        { error: "Database operation failed." },
         { status: 500 }
       );
     }
@@ -108,17 +109,8 @@ export async function POST(req: Request) {
       success: true,
       case: data,
     });
-  } catch (error: unknown) {
-    console.error("[workspace/cases POST]", error);
-
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error ? error.message :
-          "Failed to create case.",
-      },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Case write failed." }, { status: 500 });
   }
 }
 
@@ -136,7 +128,9 @@ export async function PATCH(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    const input = await readWorkspaceBody(req);
+    if (!input.ok) return input.response;
+    const body = input.body;
 
     const id = String(body.id || "").trim();
 
@@ -190,10 +184,8 @@ export async function PATCH(req: Request) {
       .single();
 
     if (error) {
-      console.error("[workspace/cases PATCH db]", error);
-
       return NextResponse.json(
-        { error: error.message },
+        { error: "Database operation failed." },
         { status: 500 }
       );
     }
@@ -202,16 +194,7 @@ export async function PATCH(req: Request) {
       success: true,
       case: data,
     });
-  } catch (error: unknown) {
-    console.error("[workspace/cases PATCH]", error);
-
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error ? error.message :
-          "Failed to update case.",
-      },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "Case write failed." }, { status: 500 });
   }
 }

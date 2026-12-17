@@ -228,8 +228,8 @@ export default function InquiryForm() {
           {failure && <p ref={feedback} tabIndex={-1} role="alert" className="scroll-mt-32 border-l-2 border-red-800 pl-3 text-red-900">{t[failure]}</p>}
           <div className="grid gap-3 border-t border-stone-300 pt-5 sm:grid-cols-2">
             <button type="button" disabled={pending} className={button + " border border-[#141225]"} onClick={() => changeStep(null)}>{t.back}</button>
-            <button type="button" disabled={pending} className={primary} onClick={send}>
-              <span aria-live="polite">{pending ? t.pending : failure ? t.retry : t.submit}</span>
+            <button type="button" disabled={pending || failure === "oversized" || failure === "invalid"} className={primary} onClick={send}>
+              <span aria-live="polite">{pending ? t.pending : failure && failure !== "oversized" && failure !== "invalid" ? t.retry : t.submit}</span>
             </button>
           </div>
         </>

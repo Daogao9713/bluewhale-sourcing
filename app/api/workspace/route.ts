@@ -1,3 +1,4 @@
+import { readWorkspaceBody } from "@/lib/security/workspace-body";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
@@ -121,7 +122,9 @@ export async function POST(req: Request) {
   if (blocked) return blocked;
 
   try {
-    const payload = (await req.json()) as CreatePayload;
+    const input = await readWorkspaceBody(req);
+    if (!input.ok) return input.response;
+    const payload = input.body as CreatePayload;
 
     if (!payload?.entity || !payload?.data) {
       return NextResponse.json(
@@ -213,12 +216,10 @@ export async function POST(req: Request) {
       .single();
 
     if (error) {
-      console.error("[workspace:post]", error);
       return NextResponse.json(
         {
           success: false,
           error: `Failed to create ${payload.entity}.`,
-          detail: error.message,
         },
         { status: 500 }
       );
@@ -229,8 +230,7 @@ export async function POST(req: Request) {
       entity: payload.entity,
       data: inserted,
     });
-  } catch (error) {
-    console.error("[workspace:post]", error);
+  } catch {
     return NextResponse.json(
       { success: false, error: "Server error." },
       { status: 500 }
