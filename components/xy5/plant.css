@@ -346,3 +346,24 @@
 .pp-stage::after{content:'';position:absolute;inset:0 0 auto;height:42px;background:linear-gradient(#0d0d1c,transparent);pointer-events:none}
 }
 .pp-pin:after{top:2.7em;font-size:clamp(13px,1.06vw,21px)}
+
+.pp-note {
+  gap: 16px;
+}
+.pp-note button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #ffd5a380;
+  color: var(--gold);
+}
+.pp-note button:hover {
+  background: var(--gold);
+  color: var(--night);
+}
+@media (min-width: 960px) {
+  .pp-note button { display: none; }
+}
+@media (max-width: 959px) {
+  .pp-note span { display: none; }
+}

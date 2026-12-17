@@ -7,12 +7,31 @@ import Hero from "@/components/xy4/Hero";
 import Highlights from "@/components/xy4/Highlights";
 import Spectra from "@/components/xy4/Spectra";
 import FloatingAILauncher from "@/components/FloatingAILauncher";
+import { industries } from "@/lib/industries";
+import styles from "@/components/xy6/entry.module.css";
+
 export default function Home() {
   return (
     <div className="ux-home">
       <Header />
       <main>
         <Hero />
+        <section className={styles.entry} aria-labelledby="industries-title">
+          <div className="ux-wrap">
+            <div className="ux-eyebrow">Industry solutions</div>
+            <h2 id="industries-title">按行业选择监测方案</h2>
+            <nav aria-labelledby="industries-title">
+              {industries.map(({ id, name, scene }, i) => (
+                <Link key={id} prefetch={false} href={`/solutions#${id}`}>
+                  <span aria-hidden="true">0{i + 1}</span>
+                  <strong>{name}</strong>
+                  <small>{scene}</small>
+                  <span aria-hidden="true">↗</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </section>
         <Highlights />
         <Spectra />
         <section className="ux-field">
