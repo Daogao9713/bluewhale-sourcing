@@ -107,26 +107,26 @@ export default function Hero() {
               )}
             </h1>
             <p>{scene.text}</p>
-            <div className="ux-actions">
-              <Link href={scene.url} prefetch={false} className="ux-btn">
-                {scene.action}
-                <span aria-hidden>↗</span>
-              </Link>
-              <LineFilm />
-              <button
-                className="ut-lab"
-                onClick={() => {
-                  modal.current?.showModal();
-                  setOpen(true);
-                }}
-                aria-haspopup="dialog"
-              >
-                <span aria-hidden className="ux-cube">
-                  ◇
-                </span>
-                三维实验室
-              </button>
-            </div>
+          </div>
+          <div className="ux-actions">
+            <Link href={scene.url} prefetch={false} className="ux-btn">
+              {scene.action}
+              <span aria-hidden>↗</span>
+            </Link>
+            <LineFilm />
+            <button
+              className="ut-lab"
+              onClick={() => {
+                modal.current?.showModal();
+                setOpen(true);
+              }}
+              aria-haspopup="dialog"
+            >
+              <span aria-hidden className="ux-cube">
+                ◇
+              </span>
+              三维实验室
+            </button>
           </div>
         </div>
         <div className="ux-switch">
