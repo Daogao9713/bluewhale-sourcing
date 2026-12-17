@@ -1,10 +1,9 @@
 "use client";
 
+import { draft } from "@/components/xy5/points";
+import { company } from "@/lib/xingyueyang";
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import {
   PROJECT_CONTEXT_STORAGE_KEY,
@@ -13,47 +12,57 @@ import {
 
 import { useSiteLanguage } from "@/components/site/SiteLanguageProvider";
 
-
 export default function InquiryForm() {
   const router = useRouter();
   const { lang } = useSiteLanguage();
+  const [source, setSource] = useState("");
   const [loading, setLoading] = useState(false);
-  const [aiContext, setAiContext] =
-    useState<ProjectContext | null>(null);
-  const [aiPrefillReady, setAiPrefillReady] =
-    useState(false);
+  const [aiContext, setAiContext] = useState<ProjectContext | null>(null);
+  const [aiPrefillReady, setAiPrefillReady] = useState(false);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       try {
-      const stored =
-        window.sessionStorage.getItem(
-          PROJECT_CONTEXT_STORAGE_KEY
+        const query = new URLSearchParams(window.location.search);
+        const selected = draft(query.get("point"));
+        if (selected) {
+          setSource("电厂测点");
+          setAiContext(selected);
+          return;
+        }
+        const industry = query.get("industry");
+        if (industry && company.industries.includes(industry)) {
+          setSource("行业方案");
+          setAiContext({
+            industry,
+            target: null,
+            product: null,
+            model: null,
+            integration: null,
+            requirement: null,
+            projectIntent: true,
+          });
+          return;
+        }
+        const stored = window.sessionStorage.getItem(
+          PROJECT_CONTEXT_STORAGE_KEY,
         );
 
-      if (!stored) {
-        setAiPrefillReady(true);
-        return;
-      }
+        if (!stored) {
+          setAiPrefillReady(true);
+          return;
+        }
 
-      const parsed = JSON.parse(
-        stored
-      ) as ProjectContext;
+        const parsed = JSON.parse(stored) as ProjectContext;
 
-      if (
-        !parsed ||
-        typeof parsed !== "object"
-      ) {
-        setAiPrefillReady(true);
-        return;
-      }
+        if (!parsed || typeof parsed !== "object") {
+          setAiPrefillReady(true);
+          return;
+        }
 
-      setAiContext(parsed);
-    } catch (error) {
-      console.error(
-        "[InquiryForm:project-context]",
-        error
-      );
+        setAiContext(parsed);
+      } catch (error) {
+        console.error("[InquiryForm:project-context]", error);
       } finally {
         setAiPrefillReady(true);
       }
@@ -62,9 +71,7 @@ export default function InquiryForm() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  function buildProjectMessage(
-    context: ProjectContext | null
-  ) {
+  function buildProjectMessage(context: ProjectContext | null) {
     if (!context) {
       return "";
     }
@@ -72,27 +79,19 @@ export default function InquiryForm() {
     const lines: string[] = [];
 
     if (context.industry) {
-      lines.push(
-        `应用行业：${context.industry}`
-      );
+      lines.push(`应用行业：${context.industry}`);
     }
 
     if (context.target) {
-      lines.push(
-        `检测 / 监测对象：${context.target}`
-      );
+      lines.push(`检测 / 监测对象：${context.target}`);
     }
 
     if (context.integration) {
-      lines.push(
-        `系统集成需求：${context.integration}`
-      );
+      lines.push(`系统集成需求：${context.integration}`);
     }
 
     if (context.requirement) {
-      lines.push(
-        `项目需求：${context.requirement}`
-      );
+      lines.push(`项目需求：${context.requirement}`);
     }
 
     return lines.join("\n");
@@ -100,21 +99,21 @@ export default function InquiryForm() {
 
   const t = {
     zh: {
-       company: "公司名称",
-       name: "联系人姓名",
-       email: "邮箱 *",
-       phone: "联系电话 / 微信",
-       country: "所在地区",
-       language: "希望沟通语言",
-       product: "产品 / 项目名称",
-       model: "产品型号 / 系统类型",
-       quantity: "项目规模 / 数量",
-       detail: "项目需求",
-       detailPh:
-    "请描述应用行业、检测或监测对象、现场工况、技术指标、系统集成需求及其他项目要求。",
-       submit: "提交项目咨询",
-       submitting: "提交中…",
-       fail: "提交失败，请稍后再试。",
+      company: "公司名称",
+      name: "联系人姓名",
+      email: "邮箱 *",
+      phone: "联系电话 / 微信",
+      country: "所在地区",
+      language: "希望沟通语言",
+      product: "产品 / 项目名称",
+      model: "产品型号 / 系统类型",
+      quantity: "项目规模 / 数量",
+      detail: "项目需求",
+      detailPh:
+        "请描述应用行业、检测或监测对象、现场工况、技术指标、系统集成需求及其他项目要求。",
+      submit: "提交项目咨询",
+      submitting: "提交中…",
+      fail: "提交失败，请稍后再试。",
     },
     ja: {
       company: "会社名",
@@ -124,34 +123,32 @@ export default function InquiryForm() {
       country: "国・地域",
       language: "希望言語",
       product: "製品 / プロジェクト名",
-     model: "製品型番 / システム種別",
-     quantity: "プロジェクト規模 / 数量",
+      model: "製品型番 / システム種別",
+      quantity: "プロジェクト規模 / 数量",
       detail: "プロジェクト要件",
-     detailPh:
-    "対象業界、測定・監視対象、現場条件、技術要件、システム連携要件などをご記入ください。",
-       submit: "技術相談を送信",
-       submitting: "送信中…",
-      fail:
-    "送信に失敗しました。しばらくしてから再度お試しください。",
+      detailPh:
+        "対象業界、測定・監視対象、現場条件、技術要件、システム連携要件などをご記入ください。",
+      submit: "技術相談を送信",
+      submitting: "送信中…",
+      fail: "送信に失敗しました。しばらくしてから再度お試しください。",
     },
     en: {
-  company: "Company name",
-  name: "Contact person",
-  email: "Email *",
-  phone: "Phone / WeChat",
-  country: "Country / region",
-  language: "Preferred language",
-  product: "Product / project name",
-  model: "Product model / system type",
-  quantity: "Project scale / quantity",
-  detail: "Project requirements",
-  detailPh:
-    "Please describe the industry, measurement or monitoring target, site conditions, technical requirements, system integration needs and other project requirements.",
-  submit: "Submit technical inquiry",
-  submitting: "Submitting…",
-  fail:
-    "Submission failed. Please try again later.",
-},
+      company: "Company name",
+      name: "Contact person",
+      email: "Email *",
+      phone: "Phone / WeChat",
+      country: "Country / region",
+      language: "Preferred language",
+      product: "Product / project name",
+      model: "Product model / system type",
+      quantity: "Project scale / quantity",
+      detail: "Project requirements",
+      detailPh:
+        "Please describe the industry, measurement or monitoring target, site conditions, technical requirements, system integration needs and other project requirements.",
+      submit: "Submit technical inquiry",
+      submitting: "Submitting…",
+      fail: "Submission failed. Please try again later.",
+    },
   }[lang];
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -163,27 +160,17 @@ export default function InquiryForm() {
     const formData = new FormData(form);
 
     const data = {
-  companyName:
-    formData.get("companyName"),
-  contactName:
-    formData.get("contactName"),
-  email:
-    formData.get("email"),
-  phone:
-    formData.get("phone"),
-  country:
-    formData.get("country"),
-  preferredLanguage:
-    formData.get("preferredLanguage"),
-  productName:
-    formData.get("productName"),
-  modelNumber:
-    formData.get("modelNumber"),
-  quantity:
-    formData.get("quantity"),
-  message:
-    formData.get("message"),
-};
+      companyName: formData.get("companyName"),
+      contactName: formData.get("contactName"),
+      email: formData.get("email"),
+      phone: formData.get("phone"),
+      country: formData.get("country"),
+      preferredLanguage: formData.get("preferredLanguage"),
+      productName: formData.get("productName"),
+      modelNumber: formData.get("modelNumber"),
+      quantity: formData.get("quantity"),
+      message: formData.get("message"),
+    };
 
     try {
       const res = await fetch("/api/inquiry", {
@@ -196,14 +183,10 @@ export default function InquiryForm() {
         form.reset();
 
         try {
-          window.sessionStorage.removeItem(
-            PROJECT_CONTEXT_STORAGE_KEY
-          );
+          if (!source)
+            window.sessionStorage.removeItem(PROJECT_CONTEXT_STORAGE_KEY);
         } catch (error) {
-          console.error(
-            "[InquiryForm:clear-project-context]",
-            error
-          );
+          console.error("[InquiryForm:clear-project-context]", error);
         }
 
         router.push("/inquiry/success");
@@ -221,17 +204,17 @@ export default function InquiryForm() {
   }
 
   const inputClass =
-    "xy-glass-input w-full rounded-2xl px-4 py-3.5 text-sm text-slate-950";
+    "border border-stone-300 w-full !rounded-none px-4 py-3.5 text-sm text-slate-950";
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="xy-glass-panel space-y-6 rounded-[32px] p-6 sm:p-8 lg:p-10"
+      className="border border-stone-300 bg-white space-y-6 !rounded-none p-6 sm:p-8 lg:p-10"
     >
       {aiContext && (
-        <div className="rounded-2xl border border-amber-200/70 bg-amber-50/60 px-4 py-3">
+        <div className="!rounded-none border border-amber-200/70 bg-amber-50/60 px-4 py-3">
           <p className="text-xs font-semibold text-amber-800">
-            已根据智能顾问对话整理项目需求
+            已根据{source || "智能顾问对话"}整理项目需求
           </p>
 
           <p className="mt-1 text-xs leading-5 text-slate-500">
@@ -242,96 +225,134 @@ export default function InquiryForm() {
 
       <div className="grid gap-6 md:grid-cols-2">
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.company}</label>
-          <input name="companyName" className={inputClass} placeholder={t.company} />
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.company}
+          </label>
+          <input
+            name="companyName"
+            className={inputClass}
+            placeholder={t.company}
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.name}</label>
-          <input name="contactName" className={inputClass} placeholder={t.name} />
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.name}
+          </label>
+          <input
+            name="contactName"
+            className={inputClass}
+            placeholder={t.name}
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.email}</label>
-          <input required type="email" name="email" className={inputClass} placeholder="example@email.com" />
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.email}
+          </label>
+          <input
+            required
+            type="email"
+            name="email"
+            className={inputClass}
+            placeholder="example@email.com"
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.phone}</label>
-          <input name="phone" className={inputClass} placeholder="+81 / +86 ..." />
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.phone}
+          </label>
+          <input
+            name="phone"
+            className={inputClass}
+            placeholder="+81 / +86 ..."
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.country}</label>
-          <input name="country" className={inputClass} placeholder="Japan / China / Germany..." />
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.country}
+          </label>
+          <input
+            name="country"
+            className={inputClass}
+            placeholder="Japan / China / Germany..."
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.language}</label>
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.language}
+          </label>
           <select
-               name="preferredLanguage"
-               className={inputClass}
-                defaultValue={lang}
+            name="preferredLanguage"
+            className={inputClass}
+            defaultValue={lang}
           >
-                 <option value="zh">中文</option>
-                 <option value="ja">日本語</option>
-                 <option value="en">English</option>
-              </select>
+            <option value="zh">中文</option>
+            <option value="ja">日本語</option>
+            <option value="en">English</option>
+          </select>
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.product}</label>
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.product}
+          </label>
           <input
             key={`product-${aiContext?.product || ""}`}
             name="productName"
             className={inputClass}
             placeholder={t.product}
-             defaultValue={
-               aiContext?.product || ""
-               }
-              />
+            defaultValue={aiContext?.product || ""}
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.model}</label>
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.model}
+          </label>
           <input
-             key={`model-${aiContext?.model || ""}`}
-              name="modelNumber"
-               className={inputClass}
-                placeholder={t.model}
-                  defaultValue={
-                   aiContext?.model || ""
-                    }
-                     />
+            key={`model-${aiContext?.model || ""}`}
+            name="modelNumber"
+            className={inputClass}
+            placeholder={t.model}
+            defaultValue={aiContext?.model || ""}
+          />
         </div>
 
         <div>
-          <label className="mb-2 block text-sm font-medium text-slate-700">{t.quantity}</label>
-          <input name="quantity" className={inputClass} placeholder={t.quantity} />
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            {t.quantity}
+          </label>
+          <input
+            name="quantity"
+            className={inputClass}
+            placeholder={t.quantity}
+          />
         </div>
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-medium text-slate-700">{t.detail}</label>
+        <label className="mb-2 block text-sm font-medium text-slate-700">
+          {t.detail}
+        </label>
         <textarea
           key={`message-${
-            aiPrefillReady
-              ? JSON.stringify(aiContext)
-              : "loading"
+            aiPrefillReady ? JSON.stringify(aiContext) : "loading"
           }`}
           name="message"
           rows={7}
           className={inputClass}
-          defaultValue={
-            buildProjectMessage(aiContext)
-          }
+          defaultValue={buildProjectMessage(aiContext)}
           placeholder={t.detailPh}
         />
       </div>
 
       <button
         disabled={loading}
-        className="w-full rounded-2xl bg-[#07101d] px-6 py-4 font-semibold text-white transition hover:bg-[#162235] disabled:opacity-60"
+        className="w-full !rounded-none bg-[#141225] px-6 py-4 font-semibold text-white transition hover:bg-[#162235] disabled:opacity-60"
       >
         {loading ? t.submitting : t.submit}
       </button>

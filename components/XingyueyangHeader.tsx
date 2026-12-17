@@ -1,210 +1,108 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { company } from "@/lib/xingyueyang";
+import "./xy4/design.css";
 
-const navItems = [
-  { number: "01", label: "关于我们", href: "/about" },
-  { number: "02", label: "产品中心", href: "/products" },
-  { number: "03", label: "行业方案", href: "/solutions" },
-  { number: "04", label: "工程案例", href: "/cases" },
-  { number: "05", label: "智慧工厂", href: "/smart-factory" },
-  { number: "06", label: "联系我们", href: "/contact" },
+const routes = [
+  ["/", "首页"],
+  ["/products", "产品中心"],
+  ["/solutions", "行业方案"],
+  ["/cases", "工程案例"],
+  ["/power-plant", "电厂导览"],
+  ["/technology", "技术中心"],
+  ["/about", "关于我们"],
 ];
 
 export default function XingyueyangHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname();
-
-  // 路由变化后自动关闭手机菜单
+  const path = usePathname();
+  const [expanded, setExpanded] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setMenuOpen(false);
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, [pathname]);
-
-  // 打开菜单时锁定页面滚动
-  useEffect(() => {
-    if (!menuOpen) {
-      document.body.style.overflow = "";
-      return;
+    if (!expanded) return;
+    function outside(e: Event) {
+      if (!header.current?.contains(e.target as Node)) setExpanded(false);
     }
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  // ESC 关闭菜单
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
+    function key(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setExpanded(false);
+        trigger.current?.focus();
       }
     }
-
-    window.addEventListener("keydown", handleKeyDown);
-
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
     };
-  }, []);
-
+  }, [expanded]);
   return (
-    <>
-      <header className="sticky top-0 z-[100] border-b border-white/50 bg-white/62 shadow-[0_1px_0_rgba(255,255,255,.75)_inset,0_10px_35px_rgba(15,23,42,.045)] backdrop-blur-[22px] backdrop-saturate-[150%]">
-        <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-3 px-4 sm:h-[68px] sm:px-5 lg:h-[72px] lg:gap-6 lg:px-8">
-          {/* Brand */}
-          <Link
-            href="/"
-            className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 lg:flex-none"
-            onClick={() => setMenuOpen(false)}
-          >
-            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl bg-white sm:h-11 sm:w-11">
-              <Image
-                src="/xingyueyang-logo.png"
-                alt="江苏星玥阳科技有限公司"
-                width={82}
-                height={82}
-                className="absolute left-1/2 top-0 h-[76px] w-auto max-w-none -translate-x-1/2 sm:h-[82px]"
-              />
-            </div>
-
-            <div className="min-w-0">
-              <div className="truncate text-[13px] font-semibold tracking-[.01em] text-slate-950 sm:text-[14px]">
-                江苏星玥阳科技有限公司
-              </div>
-
-              <div className="mt-0.5 hidden text-[8px] font-semibold tracking-[.2em] text-slate-400 min-[390px]:block sm:text-[9px] sm:tracking-[.22em]">
-                UNIVERSE TECH
-              </div>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-1 text-[13px] text-slate-600 lg:flex xl:gap-3">
-            {navItems.map((item) => {
-              const active =
-                pathname === item.href ||
-                (item.href !== "/" &&
-                  pathname.startsWith(`${item.href}/`));
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={item.href === "/smart-factory" ? false : undefined}
-                  className={`relative rounded-full px-3.5 py-2 transition-all duration-300 ${
-                  active
-                  ? "xy-nav-active-glass font-semibold text-slate-950"
-                   : "text-slate-600 hover:bg-white/35 hover:text-slate-950"
-                   }`}
-                >
-                  {item.label}
-
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((value) => !value)}
-            aria-label={menuOpen ? "关闭导航菜单" : "打开导航菜单"}
-            aria-expanded={menuOpen}
-            className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 text-[11px] font-bold tracking-[.12em] text-slate-900 transition active:scale-[.97] lg:hidden"
-          >
-            <span>{menuOpen ? "CLOSE" : "MENU"}</span>
-
-            <span className="relative block h-3.5 w-4">
-              <span
-                className={`absolute left-0 top-[3px] h-[1.5px] w-4 bg-slate-900 transition-all duration-300 ${
-                  menuOpen
-                    ? "translate-y-[4px] rotate-45"
-                    : ""
-                }`}
-              />
-
-              <span
-                className={`absolute bottom-[3px] left-0 h-[1.5px] w-4 bg-slate-900 transition-all duration-300 ${
-                  menuOpen
-                    ? "-translate-y-[3px] -rotate-45"
-                    : ""
-                }`}
-              />
-            </span>
-          </button>
-        </div>
-      </header>
-
-      {/* Mobile Navigation */}
-      <div
-        className={`xy-mobile-glass-menu fixed inset-x-0 bottom-0 top-[64px] z-[90] overflow-y-auto transition-all duration-300 sm:top-[68px] lg:hidden ${
-          menuOpen
-            ? "visible translate-y-0 opacity-100"
-            : "invisible -translate-y-3 opacity-0 pointer-events-none"
-        }`}
-      >
-        {/* Grid background */}
-        <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:linear-gradient(rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.025)_1px,transparent_1px)] [background-size:42px_42px]" />
-
-        {/* Decorative circles */}
-        <div className="pointer-events-none absolute -right-24 top-10 h-64 w-64 rounded-full border border-amber-300/10" />
-        <div className="pointer-events-none absolute -right-8 top-28 h-40 w-40 rounded-full border border-cyan-200/10" />
-
-        <div className="relative mx-auto flex min-h-full max-w-7xl flex-col px-5 pb-[max(28px,env(safe-area-inset-bottom))] pt-5 sm:px-6">
-          <div className="text-[9px] font-bold tracking-[.24em] text-amber-400">
-            NAVIGATION / UNIVERSE TECH
-          </div>
-
-          {/* Links */}
-          <nav className="mt-5 border-t border-white/10">
-            {navItems.map((item) => {
-              const active =
-                pathname === item.href ||
-                pathname.startsWith(`${item.href}/`);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={item.href === "/smart-factory" ? false : undefined}
-                  onClick={() => setMenuOpen(false)}
-                  className={`xy-mobile-nav-item ${active ? "xy-mobile-nav-item-active" : ""}`}
-                >
-                  <div>
-                    <div className="text-[9px] font-bold tracking-[.18em] text-slate-500">
-                      {item.number}
-                    </div>
-                    <div className="mt-1 text-lg font-semibold">{item.label}</div>
-                  </div>
-                  <span className="text-xs">↗</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Footer */}
-          <div className="mt-auto pt-10">
-            <div className="border-t border-white/10 pt-5">
-              <div className="text-[10px] font-bold tracking-[.2em] text-slate-500">
-                JIANGSU UNIVERSE TECHNOLOGY
-              </div>
-
-              <div className="mt-2 text-xs leading-6 text-slate-600">
-                科学仪器 · 分子光谱 · 工业在线监测
-              </div>
-            </div>
-          </div>
-        </div>
+    <header ref={header} className="ux-head">
+      <div className="ux-wrap ux-bar">
+        <Link
+          href="/"
+          className="ux-brand"
+          aria-label={company.nameZh + "首页"}
+          onClick={() => setExpanded(false)}
+        >
+          <span>
+            <Image
+              src="/xingyueyang-logo.png"
+              alt=""
+              width={118}
+              height={138}
+              loading="eager"
+            />
+          </span>
+          <b>
+            {company.shortName}
+            <small>UNIVERSE TECH</small>
+          </b>
+        </Link>
+        <Link
+          prefetch={false}
+          href="/contact"
+          className="ux-contact"
+          onClick={() => setExpanded(false)}
+        >
+          联系我们 <span aria-hidden>↗</span>
+        </Link>
+        <button
+          ref={trigger}
+          type="button"
+          className="ux-menu"
+          aria-controls="ux-nav"
+          aria-label={expanded ? "关闭导航" : "展开导航"}
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <i />
+          <i />
+        </button>
+        <nav id="ux-nav" aria-label="主要导航" data-open={expanded}>
+          {routes.map(([href, label]) => (
+            <Link
+              key={href}
+              prefetch={false}
+              href={href}
+              aria-current={
+                path === href || path.startsWith(href + "/")
+                  ? "page"
+                  : undefined
+              }
+              onClick={() => setExpanded(false)}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
       </div>
-    </>
+    </header>
   );
 }

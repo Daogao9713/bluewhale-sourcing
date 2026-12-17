@@ -1,0 +1,181 @@
+.factory-console {
+  background: #eeede9;
+  --fc-border: #d3d1cb;
+  --fc-text: #232329;
+  --fc-cyan: #67429c;
+  --fc-muted: #53515a;
+}
+.factory-console
+  :is(
+    button,
+    .factory-glass,
+    .factory-tag,
+    .factory-session,
+    .factory-demo-badge,
+    .factory-station-detail,
+    .factory-scenarios,
+    .factory-chat-form,
+    .factory-plan,
+    .factory-monitor section,
+    .factory-control,
+    .factory-ai-avatar,
+    .factory-brand-mark,
+    .factory-stations,
+    .factory-world,
+    .factory-controls,
+    .factory-scenario-bar,
+    .factory-chat article,
+    .factory-scene-shell
+  ) {
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.factory-console .factory-glass {
+  background: #fffefa;
+  border: 1px solid #d4d2cc;
+}
+.factory-console .factory-topline {
+  height: 62px;
+}
+.factory-console .factory-page-heading {
+  padding-block: 19px;
+}
+.factory-console .factory-page-heading h1 {
+  font-family: "Songti SC", "Noto Serif CJK SC", serif;
+}
+.factory-console .factory-brand-mark,
+.factory-console .factory-ai-avatar,
+.factory-console button.factory-guided-start,
+.factory-console .factory-scenarios button[aria-pressed="true"],
+.factory-console .factory-world-meta button[aria-pressed="true"],
+.factory-console .factory-stations button[aria-pressed="true"] {
+  background: #252431 !important;
+  color: #fff !important;
+  border-color: #252431 !important;
+}
+.factory-console .factory-world-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.factory-world-meta button:first-of-type {
+  margin-left: auto;
+}
+.factory-console .factory-world-meta button,
+.line-compare button,
+.line-diag button {
+  padding: 6px 11px;
+  background: #f2f1ec;
+  font-size: 13px;
+}
+.line-map {
+  background:
+    linear-gradient(90deg, #f9f4ff09 1px, transparent 1px),
+    linear-gradient(#f9f4ff09 1px, transparent 1px),
+    radial-gradient(ellipse at 62% 70%, #30384c, #10131f 85%);
+  background-size:
+    30px 30px,
+    30px 30px,
+    cover;
+  color: white;
+  padding: 15px 13px;
+  overflow: hidden;
+}
+.line-map > div,
+.line-diag,
+.line-compare > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.line-map > div,
+.line-map p {
+  font: 12px/1.6 monospace;
+  color: #c9cede;
+  letter-spacing: 0.08em;
+}
+.line-map svg {
+  display: block;
+  width: 100%;
+  margin: 10px auto;
+}
+.line-map g {
+  cursor: pointer;
+}
+.line-map g:hover > rect {
+  fill: #ffffff14;
+}
+.line-diag {
+  min-height: 48px;
+  color: #493667;
+  border-left: 3px solid #71529b;
+  background: #f0edf4;
+  padding: 7px 13px;
+  font-size: 14px;
+}
+.line-compare {
+  padding: 16px;
+  border: 1px solid #cfcdc5;
+  background: #fffefa;
+}
+.line-compare small {
+  color: #5b5e6b;
+  margin-right: auto;
+}
+.line-compare div + div {
+  border-top: 1px solid #ddd;
+  margin-top: 13px;
+  padding-top: 12px;
+}
+.line-compare b {
+  display: block;
+  font: 17px monospace;
+}
+.factory-console .factory-number {
+  font-family: Arial, sans-serif;
+  letter-spacing: -0.04em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .line-map[data-running="true"] .line-feed {
+    animation: lineTravel 1.4s linear infinite;
+  }
+  .line-map[data-running="true"] .line-ram {
+    animation: linePress 1s ease-in-out infinite alternate;
+  }
+  @keyframes lineTravel {
+    to {
+      stroke-dashoffset: -56;
+    }
+  }
+  @keyframes linePress {
+    to {
+      transform: translateY(12px);
+    }
+  }
+}
+@media (max-width: 700px) {
+  .line-map svg {
+    width: 640px;
+    max-width: none;
+  }
+  .line-map {
+    overflow: auto;
+  }
+  .factory-console .factory-world-meta span {
+    font-size: 11px;
+  }
+  .factory-console .factory-world-meta button {
+    padding-inline: 6px;
+  }
+  .factory-console .factory-topline {
+    height: auto;
+    padding-block: 12px;
+  }
+  .factory-console .factory-topline .factory-demo-badge {
+    display: none;
+  }
+}

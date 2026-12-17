@@ -6,6 +6,8 @@ import { memo, useCallback, useEffect, useMemo, useReducer, useRef, useState } f
 import { controls, factoryReducer, formatTime, initialState, mesBatches, mesEvidence, scenarios, stations } from '@/lib/factory/simulation';
 import type { FactoryState, Parameters } from '@/lib/factory/simulation';
 import './factory.css';
+import './line.css';
+import {LineBoard,Compare,focusStation} from './LineBoard';
 
 const FactoryScene = dynamic(() => import('./FactoryScene'), { ssr: false, loading: () => <div className="factory-loading"><span />正在构建三维产线…</div> });
 const fmt = (n: number) => Math.floor(n).toLocaleString('en-US');
@@ -162,6 +164,8 @@ export default function FactoryConsole() {
     return () => window.clearInterval(timer);
   }, [demoActive, demoPaused, runDemoCues]);
   const m = state.metrics, station = stations[selected];
+  const [spatial,setSpatial]=useState(false);
+  const [issue,diagnosis]=focusStation(state);
   const warning = m.cpk < 1.33 || m.yieldRate < 98.5 || state.wear || state.buffer > 10;
   const ask = (q: string) => { dispatch({ type: 'ask', question: q }); setQuestion(''); };
   const currentDemoStep = [...demoSteps].reverse().find(step => demoElapsed >= step.at) ?? demoSteps[0];
@@ -179,22 +183,24 @@ export default function FactoryConsole() {
 
   return <main className="factory-console">
     <div className="factory-topline"><div><span className="factory-brand-mark"><Icon name="cube" /></span><div><Link href="/">UNIVERSE TECH</Link><span>星玥阳 · 工业智能体验中心</span></div></div><div><span className="factory-demo-badge">交互仿真 DEMO</span><Link href="/solutions">返回行业方案 ↗</Link></div></div>
-    <header className="factory-page-heading"><div><p className="factory-eyebrow">DIGITAL TWIN / STAMPING LINE 01</p><h1>智慧工厂<span>精密冲压产线</span></h1></div><div className="factory-session"><span className="factory-dot" data-alert={!state.running} /><span>{state.running ? '仿真运行中' : '仿真已暂停'}</span><time>{formatTime(state.tick)}</time><small>X0.47</small></div></header>
-    <div className="factory-scenario-bar"><div><span className="factory-eyebrow">演示场景</span><div className="factory-scenarios">{scenarios.map(s => <button key={s.key} disabled={demoActive} aria-pressed={state.scenario === s.key} title={s.summary} onClick={() => dispatch({ type: 'scenario', scenario: s.key })}>{s.name}</button>)}</div></div><div className="factory-demo-actions"><button className="factory-guided-start" onClick={demoActive ? stopDemo : startDemo}>{demoActive ? '■ 结束自动演示' : demoFinished ? '↻ 再演示一次' : '▶ 开始 90 秒客户演示'}</button><button className="factory-quiet" onClick={resetAll}>↺ 重置</button></div></div>
+    <header className="factory-page-heading"><div><p className="factory-eyebrow">DIGITAL TWIN / STAMPING LINE 01</p><h1>智慧工厂<span>精密冲压产线</span></h1></div><div className="factory-session"><span className="factory-dot" data-alert={!state.running} /><span>{state.running ? '仿真运行中' : '仿真已暂停'}</span><time>{formatTime(state.tick)}</time><small>SIM</small></div></header>
+    <div className="factory-scenario-bar"><div><span className="factory-eyebrow">演示场景</span><div className="factory-scenarios">{scenarios.map(s => <button key={s.key} disabled={demoActive} aria-pressed={state.scenario === s.key} title={s.summary} onClick={() => {dispatch({ type: 'scenario', scenario: s.key });setSelected(s.key==='film'?3:s.key==='robot'?6:5)}}>{s.name}</button>)}</div></div><div className="factory-demo-actions"><button className="factory-guided-start" onClick={demoActive ? stopDemo : startDemo}>{demoActive ? '■ 结束自动演示' : demoFinished ? '↻ 再演示一次' : '▶ 开始 90 秒客户演示'}</button><button className="factory-quiet" onClick={resetAll}>↺ 重置</button></div></div>
     {demoActive || demoFinished ? <section className={`factory-glass factory-demo-guide ${demoFinished ? 'is-complete' : ''}`} aria-live="polite"><div className="factory-demo-progress"><span style={{ width: `${demoElapsed / DEMO_DURATION * 100}%` }} /></div><div><span className="factory-demo-step">{String(demoSteps.indexOf(currentDemoStep) + 1).padStart(2, '0')} / {String(demoSteps.length).padStart(2, '0')}</span><div><h2>{currentDemoStep.title}</h2><p>{currentDemoStep.text}</p></div><time>{String(Math.floor(demoElapsed / 60)).padStart(2, '0')}:{String(demoElapsed % 60).padStart(2, '0')}</time>{demoFinished ? <button onClick={startDemo}>↻ 重播</button> : <button onClick={toggleDemoPause}>{demoPaused ? '▶ 继续' : 'Ⅱ 暂停'}</button>}<button onClick={demoFinished ? stopDemo : skipDemoStep} disabled={!demoFinished && !nextDemoStep}>{demoFinished ? '关闭' : '下一步 →'}</button></div></section> : null}
 
     <div className="factory-workspace">
       <Monitor state={state} />
       <div className="factory-center">
-        <section className="factory-glass factory-world" aria-label="三维智慧冲压产线">
-          <div className="factory-world-heading"><div><span className="factory-eyebrow">LIVE DIGITAL TWIN</span><h2>精密冲压 · 数字孪生</h2></div><span className={`factory-tag ${warning ? 'warn' : ''}`}>{warning ? '异常待处理' : '产线稳定'}</span></div>
-          <div className="factory-world-meta"><span>SUS 精密结构件</span><span>7 道工序</span><span>MES · 模拟连接</span></div>
-          <FactoryScene params={state.params} running={state.running} warning={warning} buffer={state.buffer} selected={selected} defects={{ burr: m.burr, surface: m.surface, handling: m.handling, filmError: m.filmError, wear: state.wear }} onSelect={setSelected} />
-          <div className="factory-scene-caption"><span>拖动旋转 · 滚轮缩放 · 点击设备</span><span>● 正常 <i>● 关注</i></span></div>
+        <section className="factory-glass factory-world" aria-label="智慧冲压产线">
+          <div className="factory-world-heading"><div><span className="factory-eyebrow">LINE 01 / SIMULATION</span><h2>产线总览</h2></div><span className={`factory-tag ${warning ? 'warn' : ''}`}>{warning ? '异常待处理' : '产线稳定'}</span></div>
+          <div className="factory-world-meta"><span>SUS 精密结构件</span><span>7 道工序</span><button aria-pressed={!spatial} onClick={()=>setSpatial(false)}>工序图</button><button aria-pressed={spatial} onClick={()=>setSpatial(true)}>3D 产线</button></div>
+          {spatial ? <><FactoryScene params={state.params} running={state.running} warning={warning} buffer={state.buffer} selected={selected} defects={{ burr: m.burr, surface: m.surface, handling: m.handling, filmError: m.filmError, wear: state.wear }} onSelect={setSelected} />
+          <div className="factory-scene-caption"><span>拖动旋转 · 滚轮缩放 · 点击设备</span><span>● 正常 <i>● 关注</i></span></div></>:<LineBoard state={state} selected={selected} select={setSelected}/>}
+          <div className="line-diag" role="status">{diagnosis}{issue>=0&&<button onClick={()=>setSelected(issue)}>定位工序 ↘</button>}</div>
           <div className="factory-stations" aria-label="选择工序">{stations.map((s, i) => <button key={s.name} aria-pressed={selected === i} onClick={() => setSelected(i)}><small>{String(i + 1).padStart(2, '0')}</small><span>{s.name}</span><i /></button>)}</div>
           <div className="factory-station-detail"><div><span className="factory-eyebrow">{station.en}</span><h3>{station.name}</h3><p>{station.detail}</p></div><div><strong>{state.params[station.key]}</strong><small>{controls.find(c => c.key === station.key)?.unit}</small></div></div>
         </section>
 
+        <Compare state={state}/>
         <section className="factory-glass factory-controls">
           <div className="factory-panel-heading"><span><Icon name="sliders" />工艺控制</span><button disabled={demoActive} className={state.running ? 'factory-stop' : 'factory-start'} onClick={() => dispatch({ type: 'toggle-running' })}>{state.running ? 'Ⅱ 暂停仿真' : '▶ 恢复仿真'}</button></div>
           <div className="factory-master-control"><div><label htmlFor="factory-speed">冲压产线速度</label><p>送料节距 250 mm · 所需线速 {(state.params.speed * .25).toFixed(1)} m/min</p></div><div><strong>{state.params.speed}</strong><span>SPM</span></div></div>

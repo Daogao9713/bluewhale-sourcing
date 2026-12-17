@@ -14,33 +14,28 @@ function InquiryInner() {
     zh: {
       kicker: "PROJECT CONSULTATION",
       title: "提交技术与项目需求",
-      lead:
-        "请提供应用行业、检测对象、设备需求、项目规模及现场条件等信息，我们将据此进行产品与技术方案沟通。",
+      lead: "请提供应用行业、检测对象、设备需求、项目规模及现场条件等信息，我们将据此进行产品与技术方案沟通。",
       side: "更完整的现场信息，有助于更准确地进行方案判断。",
     },
 
     ja: {
       kicker: "PROJECT CONSULTATION",
       title: "技術・プロジェクトのご相談",
-      lead:
-        "対象業界、測定対象、必要な装置、プロジェクト規模、現場条件などをご記入ください。",
-      side:
-        "現場情報が具体的であるほど、より適切な技術提案につながります。",
+      lead: "対象業界、測定対象、必要な装置、プロジェクト規模、現場条件などをご記入ください。",
+      side: "現場情報が具体的であるほど、より適切な技術提案につながります。",
     },
 
     en: {
       kicker: "PROJECT CONSULTATION",
       title: "Submit a technical or project request",
-      lead:
-        "Please provide the application industry, measurement target, equipment requirements, project scale and site conditions where possible.",
-      side:
-        "More complete site information helps us evaluate the appropriate technical approach.",
+      lead: "Please provide the application industry, measurement target, equipment requirements, project scale and site conditions where possible.",
+      side: "More complete site information helps us evaluate the appropriate technical approach.",
     },
   }[lang];
 
   return (
     <main>
-      <section className="relative overflow-hidden bg-[#07101d] text-white">
+      <section className="relative overflow-hidden bg-[#141225] text-white">
         <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_75%_20%,rgba(245,158,11,.14),transparent_30%),linear-gradient(rgba(255,255,255,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.03)_1px,transparent_1px)] [background-size:auto,56px_56px,56px_56px]" />
 
         <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
@@ -59,7 +54,7 @@ function InquiryInner() {
       </section>
 
       <section className="mx-auto grid max-w-7xl gap-6 px-5 py-14 lg:grid-cols-[.72fr_1.28fr] lg:items-start lg:px-8 lg:py-20">
-        <aside className="xy-glass-panel xy-liquid rounded-[32px] p-7 lg:sticky lg:top-28 lg:p-9">
+        <aside className="border border-stone-300 bg-white !rounded-none p-7 lg:sticky lg:top-28 lg:p-9">
           <p className="text-[10px] font-bold tracking-[.18em] text-amber-600">
             PROJECT INFORMATION
           </p>

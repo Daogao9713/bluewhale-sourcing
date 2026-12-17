@@ -34,7 +34,7 @@ export default function FactoryScene(props: Props) {
       return () => window.clearTimeout(failureTimer);
     }
     const compact = window.matchMedia('(pointer: coarse)').matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, compact ? 1.25 : 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, compact ? 1 : 1.25));
     renderer.shadowMap.enabled = !compact;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.setClearColor(0x000000, 0);
@@ -322,7 +322,7 @@ export default function FactoryScene(props: Props) {
       geometries.forEach(g => g.dispose()); Object.values(mats).forEach(m => m.dispose());
       labelMaterials.forEach(m => m.dispose()); textures.forEach(t => t.dispose());
       grid.geometry.dispose(); (grid.material as THREE.Material).dispose();
-      renderer.dispose(); renderer.domElement.remove(); cameraAction.current = () => {};
+      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); cameraAction.current = () => {};
     };
   }, []);
 

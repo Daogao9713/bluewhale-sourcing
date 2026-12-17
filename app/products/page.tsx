@@ -1,4 +1,59 @@
-import Link from "next/link";import Image from "next/image";import XingyueyangHeader from "@/components/XingyueyangHeader";import FloatingAI from "@/components/FloatingAI";import {publicProducts} from "@/lib/products/server";
-export const dynamic="force-dynamic";
-type ProductRecord = { id: string; slug: string; model?: string | null; name?: string | null; image_url?: string | null; subtitle?: string | null; description?: string | null };
-export default async function Page(){const products=await publicProducts() as ProductRecord[];return <main className="xy-glass-canvas min-h-screen"><XingyueyangHeader/><section className="mx-auto max-w-7xl px-5 py-20 lg:px-8"><p className="text-xs tracking-[.2em] text-amber-600">PRODUCT SYSTEMS</p><h1 className="mt-3 text-5xl font-semibold tracking-[-.05em]">产品中心</h1><p className="mt-5 max-w-2xl leading-7 text-slate-500">科学仪器与智能工业在线监测系统。设备资料由企业工作台统一维护。</p><div className="mt-12 grid gap-5 lg:grid-cols-3">{products.map((p)=><Link href={`/products/${p.slug}`} key={p.id} className="xy-glass-card group overflow-hidden rounded-[30px]"><div className="aspect-[4/3] bg-[#e9ecef]">{p.image_url?<Image src={p.image_url} width={960} height={720} className="h-full w-full object-contain p-6 transition duration-500 group-hover:scale-[1.03]" alt={p.name || ""}/>:<div className="grid h-full place-items-center text-sm text-slate-400">设备图片待上传</div>}</div><div className="p-6"><div className="text-xs font-semibold tracking-[.15em] text-amber-600">{p.model}</div><h2 className="mt-2 text-xl font-semibold">{p.name}</h2><p className="mt-3 text-sm leading-6 text-slate-500">{p.subtitle||p.description}</p><div className="mt-6 text-sm font-semibold">查看系统 →</div></div></Link>)}</div></section><FloatingAI/></main>}
+import { points } from "@/components/xy5/points";
+import Layout from "@/components/XingyueyangSiteLayout";
+import Catalog, { type Product } from "@/components/xy4/Catalog";
+import { publicProducts } from "@/lib/products/server";
+import Link from "next/link";
+export const dynamic = "force-dynamic";
+export default async function Products() {
+  const items = (await publicProducts().catch(() => null)) as Product[] | null;
+  return (
+    <Layout>
+      <main className="ux-products">
+        <section className="ux-banner">
+          <div className="ux-wrap">
+            <div className="ux-eyebrow">Product systems</div>
+            <h1>产品中心</h1>
+            <p>科学仪器与智能工业在线监测系统</p>
+          </div>
+        </section>
+        <details className="ux-wrap my-8">
+          <summary className="cursor-pointer py-4 border-y border-black/20">
+            按现场测点比较煤电产品　＋
+          </summary>
+          <div className="grid gap-6 py-6 md:grid-cols-3">
+            {points.map((s) =>
+              s.item ? (
+                <article key={s.id} className="border-l border-black/25 px-5">
+                  <strong>
+                    {s.item.model}　{s.name}
+                  </strong>
+                  <p className="my-3">{s.item.name}</p>
+                  <p className="mb-5 text-sm text-stone-600 leading-7">
+                    {s.prepare.join(" · ")}
+                  </p>
+                  <Link prefetch={false} href={"/power-plant#" + s.id}>
+                    查看测点 ↗
+                  </Link>
+                  　
+                  <Link prefetch={false} href={"/inquiry?point=" + s.id}>
+                    咨询 ↗
+                  </Link>
+                </article>
+              ) : null,
+            )}
+          </div>
+        </details>
+        {items ? (
+          <Catalog items={items} />
+        ) : (
+          <div className="ux-empty">
+            <p>产品目录暂时无法加载。</p>
+            <Link className="ux-btn" href="/contact">
+              联系技术团队 ↗
+            </Link>
+          </div>
+        )}
+      </main>
+    </Layout>
+  );
+}

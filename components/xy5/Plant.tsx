@@ -1,0 +1,224 @@
+"use client";
+import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { points } from "./points";
+import { sceneFor } from "../xy4/picture";
+import "./plant.css";
+
+type Row = { model?: string; slug?: string };
+const key = (s?: string) =>
+  typeof s === "string" ? s.replace(/[-\s]/g, "").toUpperCase() : "";
+export default function Plant() {
+  const [index, change] = useState(0),
+    [run, tour] = useState(false),
+    [rows, catalog] = useState<Row[]>([]);
+  const map = useRef<HTMLDivElement>(null);
+  const point = points[index],
+    product = point.item;
+  const slug = product
+    ? rows.find((t) => key(t?.model) === key(product.model))?.slug
+    : null;
+  const details =
+    typeof slug === "string" && /^[a-zA-Z0-9_-]+$/.test(slug)
+      ? "/products/" + slug
+      : "";
+  useEffect(() => {
+    const ac = new AbortController();
+    fetch("/api/products", { signal: ac.signal })
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data?.products)) catalog(data.products);
+      })
+      .catch(() => {});
+    function sync() {
+      const i = points.findIndex((s) => location.hash === "#" + s.id);
+      change(Math.max(0, i));
+      tour(false);
+    }
+    function stop() {
+      if (document.hidden) tour(false);
+    }
+    sync();
+    window.addEventListener("hashchange", sync);
+    document.addEventListener("visibilitychange", stop);
+    return () => {
+      ac.abort();
+      window.removeEventListener("hashchange", sync);
+      document.removeEventListener("visibilitychange", stop);
+    };
+  }, []);
+  useEffect(() => {
+    const el = map.current;
+    if (!el) return;
+    function center() {
+      if (el)
+        el.scrollTo({
+          left: (el.scrollWidth * point.x) / 1440 - el.clientWidth / 2,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+    }
+    center();
+    window.addEventListener("resize", center);
+    return () => window.removeEventListener("resize", center);
+  }, [point]);
+  function select(i: number, auto = false) {
+    change(i);
+    tour(auto);
+    history.replaceState(history.state, "", "#" + points[i].id);
+  }
+  useEffect(() => {
+    if (!run) return;
+    const timer = setTimeout(() => {
+      if (index === 4) tour(false);
+      else select(index + 1, true);
+    }, 6400);
+    return () => clearTimeout(timer);
+  }, [index, run]);
+  return (
+    <main className="pp">
+      <section className="pp-world" aria-label="电厂工艺示意">
+        <div className="pp-head ux-wrap">
+          <div>
+            <small>FIELD ATLAS　/　01</small>
+            <h1>火电厂交互导览</h1>
+          </div>
+          <button
+            aria-pressed={run}
+            onClick={() =>
+              run ? tour(false) : select(index === 4 ? 0 : index, true)
+            }
+          >
+            {run ? "Ⅱ　暂停导览" : "▶　自动导览"}
+          </button>
+        </div>
+        <div className="pp-window" ref={map}>
+          <div className="pp-stage">
+            <Image
+              priority
+              unoptimized
+              fill
+              src="/xy5/plant.webp"
+              alt="暮色中的火力发电厂，输煤廊道、锅炉、汽轮机及输电塔自左向右排列"
+            />
+            <svg viewBox="0 0 1440 550" aria-hidden>
+              <path
+                d={point.line}
+                stroke="#ffad58"
+                opacity=".55"
+                strokeWidth="6"
+              />
+              <path
+                d={point.line}
+                stroke="#fff2bd"
+                strokeWidth="3"
+                strokeDasharray="11 10"
+                className="pp-flow"
+              />
+            </svg>
+            {points.map((p, i) => (
+              <button
+                key={p.id}
+                className="pp-pin"
+                aria-label={"查看" + p.name}
+                aria-pressed={i === index}
+                style={{ left: p.x / 14.4 + "%", top: p.y / 5.5 + "%" }}
+                onClick={() => select(i)}
+              >
+                <span>
+                  <b>0{i + 1}</b> {p.name}
+                </span>
+                <i />
+              </button>
+            ))}
+          </div>
+        </div>
+        <nav aria-label="工序选择" className="pp-tabs ux-wrap">
+          {points.map((p, i) => (
+            <button
+              key={p.id}
+              onClick={() => select(i)}
+              aria-current={index === i ? "step" : undefined}
+            >
+              <b>0{i + 1}</b>
+              {p.label}
+              <em>{p.item?.model || "工艺说明"}</em>
+            </button>
+          ))}
+        </nav>
+        <div className="pp-note ux-wrap">
+          <p aria-live="polite">{point.caption}</p>
+          <span>工艺示意　/　非实时数据</span>
+        </div>
+      </section>
+      <section
+        className="pp-detail ux-wrap"
+        aria-label="环节说明"
+        onFocus={() => tour(false)}
+        onPointerDown={() => tour(false)}
+      >
+        <div className="pp-media">
+          <Image
+            unoptimized
+            fill
+            src={sceneFor(product?.model)}
+            alt={point.name + "相关工业场景示意"}
+          />
+          <span>
+            0{index + 1}　/　{point.en}
+          </span>
+        </div>
+        <article>
+          <small>
+            {product?.model || "PROCESS"}　/　{point.name}
+          </small>
+          <h2>{product?.name || point.name}</h2>
+          <p>{point.text}</p>
+          {product ? (
+            <>
+              <h3>咨询前可准备</h3>
+              <ul>
+                {point.prepare.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <div className="pp-actions">
+                <Link prefetch={false} href={"/inquiry?point=" + point.id}>
+                  咨询此测点　↗
+                </Link>
+                <Link prefetch={false} href={details || "/products"}>
+                  {details ? "查看产品详情" : "浏览产品中心"}　→
+                </Link>
+              </div>
+            </>
+          ) : (
+            <div className="pp-actions">
+              <button
+                onClick={() => {
+                  select(point.related);
+                  map.current?.scrollIntoView({ block: "center" });
+                }}
+              >
+                查看{points[point.related].name}　↑
+              </button>
+            </div>
+          )}
+        </article>
+      </section>
+      <aside className="pp-more ux-wrap">
+        <h2>继续探索</h2>
+        <Link prefetch={false} href="/technology">
+          光谱技术　↗
+        </Link>
+        <Link prefetch={false} href="/smart-factory">
+          精密冲压仿真　↗
+        </Link>
+        <Link prefetch={false} href="/cases">
+          工程案例　↗
+        </Link>
+      </aside>
+    </main>
+  );
+}

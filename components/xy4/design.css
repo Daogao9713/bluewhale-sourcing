@@ -1,0 +1,1257 @@
+/* Public brand, scoped away from the workspace and factory console. */
+.ux-home,
+.ux-head,
+.ux-foot,
+.ux-products,
+.ux-detail,
+.ux-head + main {
+  --paper: #f8f6f0;
+  --ink: #191915;
+  --accent: #aa3825;
+  --serif:
+    "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", SimSun,
+    serif;
+  --mono: "SFMono-Regular", Consolas, monospace;
+  font-family:
+    Arial, "PingFang SC", "Microsoft Yahei", "Noto Sans CJK SC", sans-serif;
+}
+.ux-home,
+.ux-products,
+.ux-detail,
+.ux-head + main {
+  background: var(--paper);
+  color: var(--ink);
+}
+.ux-wrap {
+  width: min(89.6%, 1580px);
+  margin-inline: auto;
+}
+.ux-home :where(a, button),
+.ux-head :where(button, a),
+.ux-products button,
+.ux-foot a {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ux-home :focus-visible,
+.ux-head :focus-visible,
+.ux-products :focus-visible,
+.ux-foot :focus-visible {
+  outline: 3px solid #a36efb;
+  outline-offset: 3px;
+}
+.ux-head {
+  position: sticky;
+  top: 0;
+  z-index: 101;
+  background: #f9f7f1;
+  color: var(--ink);
+  border-bottom: 1px solid #20190621;
+}
+.ux-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: clamp(70px, 5.45vw, 94px);
+}
+.ux-brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.ux-brand > span {
+  position: relative;
+  width: 51px;
+  height: 42px;
+  overflow: hidden;
+  display: block;
+}
+.ux-brand img {
+  width: 100%;
+  height: auto;
+  max-width: none;
+}
+.ux-brand b {
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: 0.105em;
+}
+.ux-brand small {
+  display: block;
+  font: 600 10px/1.4 Arial;
+  letter-spacing: 0.174em;
+}
+.ux-bar nav {
+  display: flex;
+  gap: clamp(18px, 2.5vw, 54px);
+  align-items: stretch;
+  height: 100%;
+}
+.ux-bar nav a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  font-size: clamp(14px, 1.03vw, 18px);
+  letter-spacing: 0.035em;
+}
+.ux-bar nav a:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 3px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+.ux-bar nav a:is(:hover, [aria-current]):after {
+  transform: scaleX(1);
+}
+.ux-contact {
+  order: 1;
+  border: 1px solid #37352f;
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 17px;
+  height: 40px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.ux-contact span,
+.ux-btn span {
+  font:
+    normal 1.32em/1 Arial,
+    sans-serif;
+}
+.ux-contact:hover {
+  color: white;
+  background: var(--ink);
+}
+.ux-menu {
+  display: none;
+}
+.ux-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f2e6d6;
+  display: grid;
+  align-items: center;
+  min-height: clamp(510px, 42.5vw, 870px);
+}
+.ux-view,
+.ux-view:after,
+.ux-field:after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  overflow: hidden;
+}
+.ux-view {
+  inset: -20px 0 0;
+  transform: translateY(var(--shift, 0px));
+}
+.ux-view img,
+.ux-field > img {
+  object-fit: cover;
+  object-position: 65% center;
+  z-index: -2;
+}
+.ux-view:after {
+  background:
+    linear-gradient(90deg, #fffbef82, transparent 56%),
+    linear-gradient(#fcf2e3 0, transparent 7%);
+}
+.ux-hero[data-art="dawn"] .ux-view img {
+  object-position: 42% 50%;
+  top: 3% !important;
+  height: 97% !important;
+  filter: saturate(0.77);
+}
+.ux-copy {
+  padding: 4.2vw 0 6.4vw;
+}
+.ux-copy > div {
+  width: fit-content;
+}
+.ux-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font: 600 clamp(11px, 0.85vw, 14px)/1.5 var(--mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.ux-eyebrow:before {
+  content: "";
+  width: 34px;
+  height: 2px;
+  background: var(--accent);
+}
+.ux-copy h1 {
+  font: 700 clamp(72px, 6.45vw, 140px)/1.09 var(--serif);
+  letter-spacing: 0.035em;
+  margin: 0.24em 0 0.22em -0.045em;
+}
+.ux-seal {
+  display: inline-block;
+  background: #a6321d;
+  color: #fff6dd;
+  vertical-align: baseline;
+  font-size: 0.173em;
+  border-radius: 2px;
+  line-height: 1.16;
+  padding: 0.22em 0.18em;
+  box-shadow:
+    0 0 0 1px #ae402f,
+    inset 0 0 0 1px #ffe7be;
+  margin-left: 0.58em;
+  letter-spacing: 0;
+}
+.ux-copy p {
+  font-size: clamp(16px, 1.31vw, 26px);
+  letter-spacing: 0.113em;
+  color: #383329;
+}
+.ux-actions {
+  display: flex;
+  gap: 14px;
+  margin-top: clamp(24px, 2.3vw, 48px);
+}
+.ux-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6em;
+  min-height: clamp(47px, 3.7vw, 64px);
+  padding: 0 1.65em;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: #fff !important;
+  font-size: clamp(14px, 1.08vw, 20px);
+  letter-spacing: 0.075em;
+  transition:
+    background 0.22s,
+    color 0.22s,
+    border-color 0.22s;
+}
+.ux-btn.ux-plain {
+  background: #fffcf342;
+  border-color: #27251fc4;
+  color: inherit !important;
+  gap: 0.68em;
+}
+.ux-btn:hover,
+.ux-btn.ux-plain:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white !important;
+}
+.ux-switch {
+  position: absolute;
+  right: 5.2%;
+  bottom: 5%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #121310a8;
+  color: white;
+  padding-left: 18px;
+  font: 13px var(--mono);
+}
+.ux-switch i {
+  display: inline-block;
+  width: 54px;
+  height: 2px;
+  background: linear-gradient(white, white) no-repeat left #ffffff54;
+  transition: background-size 0.25s;
+}
+.ux-switch button {
+  display: grid;
+  place-items: center;
+  font: 21px Arial;
+  width: 44px;
+  height: 44px;
+  border-left: 1px solid #ffffff57;
+}
+.ux-switch button + button {
+  margin-left: -10px;
+}
+.ux-switch button:hover {
+  background: #222;
+}
+.ux-hero:not([data-art="dawn"]),
+.ux-field {
+  color: #fff;
+  --accent: #bc8871;
+}
+.ux-hero:not([data-art="dawn"]) .ux-view:after,
+.ux-field:after {
+  background: linear-gradient(90deg, #060810fa, #0a0c13b5 35%, #07091222 82%);
+}
+.ux-hero:not([data-art="dawn"]) p {
+  color: #f5f3ec;
+}
+.ux-hero:not([data-art="dawn"]) .ux-btn,
+.ux-field .ux-btn,
+.ux-foot .ux-btn {
+  background: #faf8f1;
+  border-color: #faf8f1;
+  color: #1b1a18 !important;
+}
+.ux-hero:not([data-art="dawn"]) .ux-plain,
+.ux-field .ux-plain {
+  background: transparent;
+  color: white !important;
+}
+.ux-hero:not([data-art="dawn"]) .ux-btn:hover,
+.ux-field .ux-btn:hover,
+.ux-foot .ux-btn:hover {
+  background: #ead2ad;
+  color: #111 !important;
+  border-color: #ead2ad;
+}
+.ux-featured {
+  display: flex;
+  overflow: hidden;
+  background: #141519;
+}
+.ux-tile,
+.ux-retry,
+.ux-all {
+  min-height: clamp(148px, 12.5vw, 255px);
+  color: white !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  flex: 1;
+}
+.ux-retry,
+.ux-all {
+  justify-content: center;
+  background: #15161b;
+}
+.ux-retry button {
+  text-decoration: underline;
+}
+.ux-tile {
+  padding: 2vw 2.4vw 2vw 3vw;
+  background: #121216;
+  border-right: 1px solid #acabad66;
+}
+.ux-tile > div {
+  z-index: 1;
+}
+.ux-tile img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 60% 52%;
+  transition: transform 0.65s;
+}
+.ux-tile:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(100deg, #070810f2, #0c0f16b0 43%, #0e091327 83%),
+    linear-gradient(0deg, #0c1018aa, transparent);
+}
+.ux-tile:hover img {
+  transform: scale(1.06);
+}
+.ux-tile b {
+  font: 500 clamp(26px, 2.4vw, 48px)/1.2 Arial;
+  letter-spacing: 0.025em;
+}
+.ux-tile h2 {
+  font-size: clamp(14px, 1.13vw, 22px);
+  margin-top: 0.47em;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+.ux-tile span {
+  align-self: flex-start;
+  font: 24px/1 Arial;
+  transition: transform 0.3s;
+}
+.ux-tile:hover span {
+  transform: translate(4px, -4px);
+}
+.ux-spectra,
+.ux-field,
+.ux-foot {
+  background: #111218;
+  color: #faf9f6;
+  --accent: #c79865;
+}
+.ux-spectra {
+  background: #121319 url(/environments/cosmic/deep-space.webp) center/cover;
+}
+.ux-duo {
+  display: grid;
+  grid-template-columns: 0.95fr 1.35fr;
+  gap: 9%;
+  padding-block: clamp(66px, 8vw, 148px);
+  align-items: center;
+}
+.ux-duo h2,
+.ux-field h2,
+.ux-banner h1 {
+  font: 700 clamp(40px, 3.6vw, 76px)/1.3 var(--serif);
+  margin: 0.36em 0;
+}
+.ux-duo p,
+.ux-field p,
+.ux-banner p {
+  color: #d4d3da;
+  line-height: 2;
+  max-width: 29em;
+  margin: 22px 0;
+  letter-spacing: 0.025em;
+}
+.ux-textlink {
+  display: inline-block;
+  padding: 10px 0;
+  border-bottom: 1px solid #948879;
+}
+.ux-tabs {
+  display: flex;
+  gap: 2em;
+  border-bottom: 1px solid #898b8c66;
+}
+.ux-tabs button {
+  position: relative;
+  padding: 14px 0;
+  font-size: 16px;
+  opacity: 0.72;
+}
+.ux-tabs button[aria-pressed="true"] {
+  opacity: 1;
+}
+.ux-tabs button[aria-pressed="true"]:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--accent);
+}
+.ux-duo figure {
+  min-width: 0;
+}
+.ux-duo figcaption,
+.ux-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font: 13px/1.6 var(--mono);
+  flex-wrap: wrap;
+}
+.ux-duo output {
+  color: #e0ceff;
+}
+.ux-axis,
+.ux-duo small {
+  font: 12px/2.5 var(--mono);
+  color: #bdbcc6;
+}
+.ux-plot {
+  position: relative;
+  margin-top: 22px;
+  height: clamp(180px, 16vw, 320px);
+  border-bottom: 1px solid #ffffff69;
+  background-size: 12.5% 25%;
+  background-image:
+    linear-gradient(#ffffff1c 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff1c 1px, transparent 1px);
+}
+.ux-plot svg,
+.ux-plot input {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.ux-plot input {
+  opacity: 0;
+  cursor: crosshair;
+  margin: 0;
+}
+.ux-plot:focus-within {
+  outline: 1px dashed #fff;
+}
+.ux-plot i {
+  position: absolute;
+  inset-block: 0;
+  border-left: 1px dashed #ffffff80;
+}
+.ux-plot b {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background: #fff;
+  transform: translate(-55%, -50%);
+  box-shadow: 0 0 14px 3px #aa86ff;
+}
+.ux-field {
+  isolation: isolate;
+  position: relative;
+  padding: clamp(64px, 8vw, 158px) 0;
+}
+.ux-foot {
+  padding: 70px 0 38px;
+  background: #1a1a19;
+}
+.ux-foot .ux-wrap {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 52px;
+  align-items: start;
+}
+.ux-foot strong {
+  font-size: 19px;
+  display: block;
+  margin-bottom: 14px;
+}
+.ux-foot p,
+.ux-foot nav {
+  font-size: 14px;
+  color: #dbd9d0;
+  line-height: 2;
+}
+.ux-foot nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+.ux-foot nav a:hover,
+.ux-textlink:hover {
+  color: #e8bd89;
+}
+.ux-foot small {
+  grid-column: 1/-1;
+  font: 11px/1.8 var(--mono);
+  letter-spacing: 0.065em;
+  color: #bdbbb6;
+  border-top: 1px solid #ffffff30;
+  padding-top: 28px;
+}
+
+.ux-banner {
+  padding: 5vw 0;
+  color: #fff;
+  background:
+    linear-gradient(95deg, #0b0b0ff5, #13151bc4 45%, #0e121700),
+    url(/photography/energy/thermal-power-field.webp) center 51% / cover;
+  --accent: #c79865;
+}
+.ux-controls {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+.ux-controls input,
+.ux-controls select {
+  border: 1px solid #a6a197;
+  background: white;
+  min-height: 50px;
+  padding-inline: 16px;
+  border-radius: 0;
+  font-size: 16px;
+}
+.ux-controls input {
+  width: min(100%, 420px);
+}
+.ux-controls span {
+  margin-left: auto;
+}
+.ux-list {
+  padding-block: 56px 100px;
+}
+.ux-record {
+  display: grid;
+  grid-template-columns: 27% 1fr 36px;
+  gap: 6%;
+  align-items: center;
+  border-top: 1px solid #bbb6ad;
+  padding: 28px 0;
+}
+.ux-record h2 {
+  font: 700 clamp(21px, 2vw, 42px)/1.4 var(--serif);
+  margin: 12px 0;
+}
+.ux-record p {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #5d5c55;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ux-record > span {
+  font-size: 32px;
+}
+.ux-record:hover h2,
+.ux-record:hover > span {
+  color: var(--accent);
+}
+.ux-photo {
+  aspect-ratio: 1.9;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+.ux-photo img {
+  object-fit: cover;
+  transition: transform 0.4s;
+}
+.ux-photo.is-packshot img {
+  object-fit: contain;
+}
+.ux-record:hover img {
+  transform: scale(1.045);
+}
+.ux-empty {
+  padding: 62px 12px;
+  text-align: center;
+}
+.ux-empty p {
+  margin-bottom: 24px;
+}
+.ux-detail section [class*="rounded"],
+.ux-head
+  + main
+  section
+  :is(
+    .xy-glass-panel,
+    .xy-glass-card,
+    .xy-glass-meta,
+    .xy-liquid-edge,
+    .xy-glass-button-dark
+  ),
+.ux-head + main section article {
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+.ux-head + main > section:first-child.text-white {
+  background:
+    linear-gradient(95deg, #0b0c10f5, #141721b0 53%, transparent),
+    url(/environments/energy/industrial-dusk.webp) center/cover;
+}
+.ux-head + main > section:first-child.text-white > div.absolute {
+  display: none;
+}
+.ux-head + main > section:first-child.text-white h1,
+.ux-detail h2 {
+  font-family: var(--serif);
+  letter-spacing: 0.015em;
+}
+.ux-head + main > section:first-child.text-white p {
+  color: #f4ebdf;
+}
+.ux-head + main > section:first-child.text-white a {
+  border-radius: 0;
+}
+body:has(.ux-head) .xy-ai-orb:not(.is-hidden) {
+  border-radius: 0;
+  box-shadow: 0 2px 18px #0001;
+  backdrop-filter: none;
+  background: #f9f8f3;
+  border: 1px solid #30302d42;
+  min-height: 42px;
+  padding: 7px 12px;
+  right: 16px;
+  bottom: 14px;
+  gap: 9px;
+}
+body:has(.ux-head) .xy-ai-orb:before,
+body:has(.ux-head) .xy-ai-orb-status,
+body:has(.ux-head) .xy-ai-orb-subtitle {
+  display: none;
+}
+body:has(.ux-head) .xy-ai-orb-icon {
+  background: none;
+  box-shadow: none;
+  color: #9b3926;
+  width: 21px;
+  height: 24px;
+}
+body:has(.ux-head) .xy-ai-orb-star {
+  animation: none;
+  color: #9b3926;
+  font-size: 20px;
+}
+body:has(.ux-head) .xy-ai-orb-title {
+  font-size: 13px;
+}
+html:has(.ux-dialog[open]) {
+  overflow: hidden;
+}
+.ux-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: min(940px, 96vw);
+  width: 100%;
+  max-height: 96dvh;
+  color: var(--ink);
+  background: #faf8f2;
+  overscroll-behavior: contain;
+}
+.ux-dialog::backdrop {
+  background: #090a0fde;
+}
+.ux-dialog > div {
+  padding: clamp(17px, 3.5vw, 38px);
+}
+.ux-close {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  font: 30px Arial;
+}
+.ux-model {
+  height: min(48dvh, 480px);
+  position: relative;
+  overflow: hidden;
+  background-color: #e5e2d9;
+  background-image:
+    linear-gradient(#756a4e1a 1px, transparent 1px),
+    linear-gradient(90deg, #756a4e1a 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.ux-model[data-mode="2"] {
+  background: #070710 url(/environments/cosmic/deep-space.webp) center/cover;
+}
+.ux-model output {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  font: 11px var(--mono);
+  pointer-events: none;
+  white-space: pre;
+}
+.ux-model canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.ux-model canvas:active {
+  cursor: grabbing;
+}
+.ux-tools,
+.ux-run,
+.ux-run label {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 14px;
+}
+.ux-tools {
+  margin: 10px 0;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ux-tools button {
+  border: 1px solid #3834274d;
+  padding: 6px 12px;
+}
+.ux-tools button[aria-pressed="true"],
+.ux-tools button:hover {
+  background: var(--ink);
+  color: white;
+}
+.ux-tools span {
+  margin-right: auto;
+  font-size: 12px;
+  color: #58564f;
+}
+.ux-run {
+  border-top: 1px solid #24232035;
+  padding-top: 15px;
+}
+.ux-run label,
+.ux-run input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--accent);
+}
+.ux-run span {
+  width: 4ch;
+  text-align: right;
+  font: 13px var(--mono);
+}
+@media (max-width: 1050px) {
+  .ux-bar nav {
+    gap: 16px;
+  }
+  .ux-wrap {
+    width: 92%;
+  }
+  .ux-hero {
+    min-height: 49vw;
+  }
+  .ux-copy h1 {
+    font-size: 7vw;
+  }
+  .ux-copy p {
+    font-size: 15px;
+  }
+  .ux-duo {
+    gap: 5%;
+  }
+  .ux-brand b {
+    font-size: 17px;
+  }
+  .ux-brand small {
+    font-size: 8px;
+  }
+  .ux-brand > span {
+    width: 42px;
+    height: 34px;
+  }
+  .ux-contact {
+    padding: 0 14px;
+    gap: 9px;
+  }
+}
+@media (max-width: 910px) {
+  .ux-bar {
+    height: 64px;
+  }
+  .ux-contact {
+    margin-left: auto;
+    margin-right: 16px;
+    height: 34px;
+    font-size: 13px;
+  }
+  .ux-menu {
+    display: grid;
+    order: 2;
+    align-content: center;
+    gap: 7px;
+    width: 40px;
+    height: 44px;
+    justify-content: center;
+  }
+  .ux-menu i {
+    display: block;
+    width: 24px;
+    height: 1.5px;
+    background: #111;
+  }
+  .ux-menu[aria-expanded="true"] i:first-child {
+    transform: translateY(4.25px) rotate(45deg);
+  }
+  .ux-menu[aria-expanded="true"] i + i {
+    transform: translateY(-4.25px) rotate(-45deg);
+  }
+  .ux-bar nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: auto;
+    max-height: 78dvh;
+    overflow: auto;
+    background: var(--paper);
+    box-shadow: 0 20px 24px #0002;
+    padding: 10px 5% 20px;
+  }
+  .ux-bar nav[data-open="true"] {
+    display: block;
+  }
+  .ux-bar nav a {
+    padding: 14px 0;
+    border-top: 1px solid #2222;
+    font-size: 16px;
+  }
+  .ux-bar nav a:after {
+    display: none;
+  }
+  .ux-bar nav a[aria-current] {
+    color: var(--accent);
+  }
+  .ux-hero {
+    min-height: 54vw;
+  }
+  .ux-copy p {
+    letter-spacing: 0.01em;
+  }
+  .ux-actions {
+    gap: 10px;
+  }
+  .ux-btn {
+    padding: 0 1em;
+  }
+  .ux-tile {
+    padding: 16px;
+  }
+  .ux-tile span {
+    font-size: 18px;
+  }
+  .ux-tile h2 {
+    font-size: 13px;
+    letter-spacing: 0;
+  }
+  .ux-foot .ux-wrap {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px;
+  }
+  .ux-foot .ux-btn {
+    justify-self: start;
+  }
+}
+@media (max-width: 720px) {
+  .ux-wrap {
+    width: 89%;
+  }
+  .ux-bar {
+    width: 92%;
+  }
+  .ux-contact {
+    margin-right: 6px;
+    padding-inline: 9px;
+  }
+  .ux-brand {
+    gap: 6px;
+  }
+  .ux-brand b {
+    letter-spacing: 0.065em;
+  }
+  .ux-hero {
+    align-items: start;
+    min-height: 0;
+    display: block;
+  }
+  .ux-copy {
+    padding: 34px 0 min(89vw, 455px);
+  }
+  .ux-copy h1 {
+    font-size: clamp(48px, 13.3vw, 69px);
+    margin-block: 12px;
+  }
+  .ux-copy p {
+    font-size: 14px;
+    letter-spacing: 0.04em;
+  }
+  .ux-copy .ux-eyebrow {
+    font-size: 10px;
+  }
+  .ux-actions {
+    margin-top: 19px;
+  }
+  .ux-btn {
+    font-size: 13px;
+    min-height: 43px;
+    gap: 12px;
+  }
+  .ux-view {
+    inset: auto 0 0;
+    height: min(95vw, 480px);
+  }
+  .ux-view:after {
+    background: linear-gradient(#f2e6d6, transparent 24%);
+  }
+  .ux-hero[data-art="dawn"] .ux-view img {
+    object-position: 80% 50%;
+    top: 7% !important;
+    height: 93% !important;
+  }
+  .ux-hero:not([data-art="dawn"]) {
+    background: #0b0d13;
+  }
+  .ux-hero:not([data-art="dawn"]) .ux-view:after {
+    background: linear-gradient(#0b0d13, transparent 30%);
+  }
+  .ux-switch {
+    bottom: 12px;
+    right: 5%;
+    font-size: 11px;
+    gap: 7px;
+  }
+  .ux-switch button {
+    width: 40px;
+    height: 38px;
+  }
+  .ux-switch button + button {
+    margin-left: -7px;
+  }
+  .ux-switch i {
+    width: 34px;
+  }
+  .ux-featured {
+    display: block;
+  }
+  .ux-tile {
+    min-height: 109px;
+    border-bottom: 1px solid #fcf8f04d;
+    padding: 21px 5.5%;
+  }
+  .ux-tile span {
+    align-self: center;
+    font-size: 24px;
+  }
+  .ux-tile h2 {
+    font-size: 14px;
+  }
+  .ux-duo,
+  .ux-foot .ux-wrap {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .ux-duo h2,
+  .ux-field h2,
+  .ux-banner h1 {
+    font-size: 36px;
+  }
+  .ux-duo p,
+  .ux-field p,
+  .ux-banner p {
+    font-size: 15px;
+    margin: 16px 0;
+  }
+  .ux-tabs {
+    gap: 1.36em;
+  }
+  .ux-tabs button {
+    font-size: 14px;
+  }
+  .ux-duo figcaption {
+    font-size: 12px;
+  }
+  .ux-field:after {
+    background: #10101aa8;
+  }
+  .ux-foot {
+    padding: 45px 0 74px;
+  }
+  .ux-banner {
+    padding: 56px 0;
+  }
+  .ux-list {
+    padding: 30px 0 60px;
+  }
+  .ux-record {
+    grid-template-columns: 1fr auto;
+    gap: 18px;
+  }
+  .ux-photo {
+    grid-column: 1/-1;
+    aspect-ratio: 2.4;
+  }
+  .ux-record h2 {
+    font-size: 22px;
+  }
+  .ux-controls {
+    margin-bottom: 24px;
+    gap: 10px;
+  }
+  .ux-controls input {
+    width: 100%;
+  }
+  .ux-tools span {
+    width: 100%;
+    padding-bottom: 6px;
+  }
+  .ux-tools button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .ux-run,
+  .ux-run label {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .ux-model {
+    height: min(43dvh, 93vw);
+  }
+  body:has(.ux-head) .xy-ai-orb:not(.is-hidden) {
+    padding: 6px 10px;
+    right: 10px;
+    min-height: 40px;
+  }
+  body:has(.ux-head) .xy-ai-orb-copy {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .ux-brand b {
+    font-size: 15px;
+  }
+  .ux-brand small {
+    font-size: 7px;
+  }
+  .ux-contact span {
+    display: none;
+  }
+  .ux-tile h2 {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ux-copy > div {
+    animation: ux-rise 0.48s ease-out both;
+  }
+  .ux-view {
+    animation: ux-fade 0.5s ease-out both;
+  }
+  @keyframes ux-rise {
+    from {
+      transform: translateY(10px);
+      opacity: 0.2;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes ux-fade {
+    from {
+      opacity: 0.7;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.ux-head) {
+    scroll-behavior: auto;
+  }
+  .ux-home *,
+  .ux-head *,
+  .ux-products * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.ux-article {
+  max-width: 910px;
+  margin: auto;
+  padding: 60px 6% 100px;
+  box-sizing: content-box;
+  overflow-wrap: anywhere;
+}
+.ux-article .ux-eyebrow {
+  margin-top: 56px;
+}
+.ux-article img {
+  width: 100%;
+  max-height: 580px;
+  object-fit: contain;
+  margin: 35px auto;
+}
+.ux-article h1,
+.ux-cases h1,
+.ux-sectors h2,
+.ux-spec h3 {
+  font: 700 clamp(32px, 3.6vw, 64px)/1.4 var(--serif);
+  letter-spacing: 0.025em;
+  margin: 20px 0;
+}
+.ux-article p {
+  font-size: 17px;
+  line-height: 2;
+  margin: 24px 0;
+  white-space: pre-line;
+}
+.ux-news > section:first-child.text-white {
+  background:
+    linear-gradient(90deg, #13111be6, #1e1b283d),
+    url(/environments/cosmic/deep-space.webp) center/cover !important;
+}
+.ux-news .xy-glass-card {
+  background: white !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.ux-head + main:not(.ux-news) > section:first-child.text-white:has(h1 br) {
+  background:
+    linear-gradient(90deg, #120f10e8, #1b131190),
+    url(/xy4/dawn.webp) center 55% / cover;
+}
+.ux-sectors {
+  padding-block: 60px 80px;
+}
+.ux-spec {
+  margin-top: 44px;
+}
+.ux-sectors h2,
+.ux-spec h3 {
+  font-size: clamp(24px, 2vw, 38px);
+  margin-bottom: 34px;
+}
+.ux-sectors > div,
+.ux-spec dl div {
+  border-top: 1px solid #33281540;
+  display: grid;
+  grid-template-columns: 1fr 4fr auto;
+  gap: 26px;
+  padding: 32px 0;
+  align-items: center;
+}
+.ux-spec dl div {
+  grid-template-columns: 1fr 2fr;
+  overflow-wrap: anywhere;
+  padding: 18px 0;
+}
+.ux-spec dt {
+  color: #716254;
+}
+.ux-sectors h3 {
+  font: 700 25px var(--serif);
+}
+.ux-sectors p {
+  line-height: 1.95;
+  color: #524f48;
+}
+.ux-sectors a {
+  border-bottom: 1px solid;
+  font-size: 15px;
+  padding-bottom: 4px;
+}
+.ux-sectors a:hover {
+  color: var(--accent);
+}
+@media (max-width: 720px) {
+  .ux-sectors > div {
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+  }
+  .ux-sectors > div p {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .ux-view:after {
+    background: linear-gradient(#f2e6d6 7%, transparent 26%);
+  }
+  .ux-hero[data-art="dawn"] .ux-view img {
+    top: 5% !important;
+    height: 95% !important;
+  }
+  .ux-copy {
+    padding-bottom: min(94vw, 476px);
+  }
+}
+@media (min-width: 721px) and (max-width: 950px) {
+  .ux-hero[data-art="dawn"] .ux-view img {
+    object-position: 54% 50%;
+  }
+  .ux-switch {
+    right: 3%;
+    bottom: 3%;
+  }
+}

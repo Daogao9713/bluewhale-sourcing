@@ -4,8 +4,8 @@ export default function InquirySuccessPage() {
   return (
     <main className="min-h-screen bg-slate-50">
       <div className="mx-auto flex min-h-screen max-w-3xl items-center px-6 py-16">
-        <div className="w-full rounded-3xl border border-cyan-100 bg-white p-8 shadow-sm md:p-10">
-          <div className="inline-flex rounded-full bg-cyan-50 px-3 py-1 text-sm font-medium text-cyan-700">
+        <div className="w-full !rounded-none border border-violet-100 bg-white p-8 shadow-sm md:p-10">
+          <div className="inline-flex !rounded-none bg-violet-50 px-3 py-1 text-sm font-medium text-violet-700">
             已收到您的询价
           </div>
 
@@ -14,20 +14,20 @@ export default function InquirySuccessPage() {
           </h1>
 
           <p className="mt-4 text-lg leading-8 text-slate-600">
-            我们已经收到您的信息，团队会尽快根据您的产品需求与目标国家进行初步匹配，并尽快与您联系。
+            技术团队将根据您提供的检测对象与现场条件评估需求，并通过您留下的联系方式与您沟通。
           </p>
 
           <div className="mt-8 flex flex-wrap gap-4">
             <Link
               href="/"
-              className="rounded-full bg-slate-950 px-6 py-3 font-medium text-white transition hover:bg-cyan-700"
+              className="!rounded-none bg-slate-950 px-6 py-3 font-medium text-white transition hover:bg-violet-700"
             >
               返回首页
             </Link>
 
             <Link
               href="/inquiry"
-              className="rounded-full border border-slate-300 px-6 py-3 font-medium text-slate-700 transition hover:border-cyan-600 hover:text-cyan-700"
+              className="!rounded-none border border-slate-300 px-6 py-3 font-medium text-slate-700 transition hover:border-violet-600 hover:text-violet-700"
             >
               再提交一次
             </Link>

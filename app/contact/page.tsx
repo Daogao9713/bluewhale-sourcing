@@ -6,7 +6,7 @@ export default function Page() {
   return (
     <XingyueyangSiteLayout>
       <main>
-        <section className="relative overflow-hidden bg-[#07101d] text-white">
+        <section className="relative overflow-hidden bg-[#141225] text-white">
           <div className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_75%_20%,rgba(245,158,11,.16),transparent_30%),linear-gradient(rgba(255,255,255,.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.03)_1px,transparent_1px)] [background-size:auto,56px_56px,56px_56px]" />
 
           <div className="relative mx-auto max-w-7xl px-5 py-20 lg:px-8 lg:py-28">
@@ -27,7 +27,7 @@ export default function Page() {
 
         <section className="mx-auto max-w-7xl px-5 py-14 lg:px-8 lg:py-20">
           <div className="grid gap-5 lg:grid-cols-2">
-            <article className="xy-glass-panel xy-liquid rounded-[32px] p-7 sm:p-8 lg:p-10">
+            <article className="border border-stone-300 bg-white !rounded-none p-7 sm:p-8 lg:p-10">
               <p className="text-[10px] font-bold tracking-[.18em] text-amber-600">
                 LOCATION
               </p>
@@ -45,7 +45,7 @@ export default function Page() {
               </div>
             </article>
 
-            <article className="xy-glass-panel xy-liquid rounded-[32px] p-7 sm:p-8 lg:p-10">
+            <article className="border border-stone-300 bg-white !rounded-none p-7 sm:p-8 lg:p-10">
               <p className="text-[10px] font-bold tracking-[.18em] text-amber-600">
                 BUSINESS CONTACT
               </p>
@@ -56,13 +56,15 @@ export default function Page() {
 
               <div className="mt-5 space-y-3 text-base text-slate-600">
                 <p>{company.contact}</p>
-                <p>{company.phone}</p>
+                <p>
+                  <a href={"tel:" + company.phone}>{company.phone}</a>
+                </p>
                 <p>QQ {company.qq}</p>
               </div>
 
               <Link
                 href="/inquiry"
-                className="xy-cms-primary xy-liquid-edge mt-8 inline-flex rounded-full px-5 py-3 text-sm font-semibold"
+                className="bg-[#141225] !text-white mt-8 inline-flex !rounded-none px-5 py-3 text-sm font-semibold"
               >
                 提交项目需求 →
               </Link>

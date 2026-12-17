@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { siteUrl } from "@/lib/site-url";
 
-export default function sitemap():
-  MetadataRoute.Sitemap {
+export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteUrl();
 
   const routes = [
@@ -11,6 +10,7 @@ export default function sitemap():
     "/about",
     "/products",
     "/solutions",
+    "/power-plant",
     "/technology",
     "/smart-factory",
     "/cases",
@@ -21,13 +21,7 @@ export default function sitemap():
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,
-    changeFrequency:
-      route === "" ? "weekly" : "monthly",
-    priority:
-      route === ""
-        ? 1
-        : route === "/products"
-          ? 0.9
-          : 0.7,
+    changeFrequency: route === "" ? "weekly" : "monthly",
+    priority: route === "" ? 1 : route === "/products" ? 0.9 : 0.7,
   }));
 }
