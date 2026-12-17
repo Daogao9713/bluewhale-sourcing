@@ -1,0 +1,244 @@
+/* ==========================================================================
+   Jiangsu Xingyueyang Technology Co., Ltd. (UNIVERSE TECH)
+   Oriental Industrial Aesthetics V2.0 Design System
+   "TO MEASURE THE UNIVERSE — 以光为尺，洞见万物"
+   ========================================================================== */
+
+:root {
+  /* Light Theme — Xuan Paper & Precision Drafting */
+  --oi-xuan: #F3F0E8;
+  --oi-ceramic: #FAFAF7;
+  --oi-graphite: #151515;
+  --oi-eng-gray: #72767A;
+  --oi-titanium: #A8A9A5;
+  --oi-vermilion: #B73528;
+  --oi-copper: #B07846;
+
+  /* Dark Theme — Industrial Energy & Deep Cosmos */
+  --oi-space: #050609;
+  --oi-carbon: #08090C;
+  --oi-dark-titanium: #25262C;
+  --oi-spectrum-purple: #7952D6;
+  --oi-ionized-purple: #AF8AFF;
+  --oi-amber: #ED9F45;
+  --oi-cool-silver: #E4E6EA;
+
+  /* V2.0 Geometric Rules */
+  --radius-none: 0px;
+  --radius-small: 2px;
+  --line-thin: 1px;
+  --grid-columns: 12;
+  --angle-primary: 15deg;
+  --angle-secondary: 30deg;
+  --angle-cut: 45deg;
+
+  /* Drafting Lines */
+  --oi-line-light: rgba(21, 21, 21, 0.14);
+  --oi-line-light-strong: rgba(21, 21, 21, 0.34);
+  --oi-line-dark: rgba(228, 230, 234, 0.14);
+  --oi-line-dark-strong: rgba(228, 230, 234, 0.34);
+
+  /* Typography */
+  --oi-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --oi-font-sans: "Noto Sans SC", "Source Han Sans SC", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --oi-font-mono: "IBM Plex Mono", "DIN Alternate", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.oi-root {
+  font-family: var(--oi-font-sans);
+  background-color: var(--oi-xuan);
+  color: var(--oi-graphite);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+.oi-font-serif {
+  font-family: var(--oi-font-serif);
+}
+
+.oi-font-mono {
+  font-family: var(--oi-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Real Xuan Paper Fiber Texture */
+.oi-xuan-surface {
+  background-color: var(--oi-xuan);
+  background-image:
+    url("/textures/rice-paper/fiber.png"),
+    linear-gradient(180deg, rgba(250, 250, 247, 0.5) 0%, rgba(243, 240, 232, 0.92) 100%);
+  background-size: 384px 384px, 100% 100%;
+}
+
+/* Carbon Industrial Surface */
+.oi-carbon-surface {
+  background-color: var(--oi-carbon);
+  background-image: url("/textures/carbon/weave.png");
+  background-size: 256px 256px;
+}
+
+/* Architectural Drafting Grids */
+.oi-cad-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(21, 21, 21, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 21, 21, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.oi-cad-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(228, 230, 234, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(228, 230, 234, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* 45-deg Chamfered Architectural Masks */
+.oi-chamfer {
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+}
+
+.oi-diagonal-reveal {
+  clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Sharp Architectural Buttons (0-2px radius) */
+.oi-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-small);
+  background-color: var(--oi-graphite);
+  color: var(--oi-ceramic);
+  border: 1px solid var(--oi-graphite);
+  padding: 0.85rem 1.65rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.oi-btn-primary:hover {
+  background-color: var(--oi-vermilion);
+  border-color: var(--oi-vermilion);
+}
+
+.oi-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-small);
+  background-color: rgba(250, 250, 247, 0.75);
+  color: var(--oi-graphite);
+  border: 1px solid var(--oi-line-light-strong);
+  padding: 0.85rem 1.65rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.oi-btn-secondary:hover {
+  border-color: var(--oi-graphite);
+  background-color: var(--oi-ceramic);
+}
+
+.oi-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-small);
+  background-color: rgba(8, 9, 12, 0.55);
+  color: var(--oi-cool-silver);
+  border: 1px solid var(--oi-line-dark-strong);
+  padding: 0.8rem 1.5rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.oi-btn-dark:hover {
+  border-color: var(--oi-ionized-purple);
+  background-color: rgba(121, 82, 214, 0.22);
+  color: #ffffff;
+}
+
+/* Vermilion Seal Stamp */
+.oi-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--oi-vermilion);
+  color: var(--oi-vermilion);
+  font-family: var(--oi-font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 1px;
+  user-select: none;
+}
+
+/* CAD Crosshair Cursor inside CAD/CAM viewports */
+.oi-cursor-cad {
+  cursor: crosshair;
+}
+
+/* Diagonal Spectral Scanline */
+@keyframes oiScanlineSweep {
+  0% {
+    transform: translateX(-15%) skewX(-15deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(115%) skewX(-15deg);
+    opacity: 0;
+  }
+}
+
+.oi-scanline {
+  animation: oiScanlineSweep 6.2s linear infinite;
+}
+
+/* Catalog Row Hover */
+.oi-catalog-row {
+  position: relative;
+  border-top: 1px solid var(--oi-line-light);
+  transition: background-color 0.25s ease;
+}
+
+.oi-catalog-row:last-child {
+  border-bottom: 1px solid var(--oi-line-light);
+}
+
+.oi-catalog-row:hover {
+  background-color: var(--oi-ceramic);
+}
+
+.oi-root a:focus-visible,
+.oi-root button:focus-visible,
+.oi-root input:focus-visible {
+  outline: 2px solid var(--oi-vermilion);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oi-scanline {
+    animation: none;
+  }
+  .oi-catalog-row,
+  .oi-btn-primary,
+  .oi-btn-secondary,
+  .oi-btn-dark {
+    transition: none;
+  }
+}

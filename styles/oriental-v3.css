@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Jiangsu Xingyueyang Technology Co., Ltd. (UNIVERSE TECH)
+   V3.0 Environmental Art Direction & Performance Architecture
+   ========================================================================== */
+
+:root {
+  --v3-ivory: #F3F0E8;
+  --v3-ceramic: #FAFAF7;
+  --v3-graphite: #151515;
+  --v3-gray: #6B7075;
+  --v3-vermilion: #B73528;
+  --v3-bronze: #A78051;
+  --v3-carbon: #0B0C10;
+  --v3-space: #050609;
+  --v3-violet: #7952D6;
+  --v3-ion: #AF8AFF;
+  --v3-amber: #ED9F45;
+
+  --v3-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --v3-sans: "Noto Sans SC", "Source Han Sans SC", "Inter", -apple-system, sans-serif;
+  --v3-mono: "IBM Plex Mono", "DIN Alternate", ui-monospace, monospace;
+}
+
+.v3-root {
+  font-family: var(--v3-sans);
+  background: var(--v3-ivory);
+  color: var(--v3-graphite);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+.v3-serif { font-family: var(--v3-serif); }
+.v3-mono { font-family: var(--v3-mono); font-variant-numeric: tabular-nums; }
+
+/* Subtle Architectural Drafting Overlay */
+.v3-cad-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(21, 21, 21, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 21, 21, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Sharp Architectural Buttons */
+.v3-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 2px;
+  border: 1px solid var(--v3-graphite);
+  background: var(--v3-graphite);
+  color: var(--v3-ceramic);
+  padding: 0.85rem 1.65rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.v3-btn-primary:hover {
+  background: var(--v3-vermilion);
+  border-color: var(--v3-vermilion);
+}
+
+.v3-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 2px;
+  border: 1px solid rgba(21, 21, 21, 0.34);
+  background: rgba(250, 250, 247, 0.78);
+  color: var(--v3-graphite);
+  padding: 0.85rem 1.65rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.v3-btn-secondary:hover {
+  background: var(--v3-ceramic);
+  border-color: var(--v3-graphite);
+}
+
+.v3-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--v3-vermilion);
+  color: var(--v3-vermilion);
+  font-family: var(--v3-serif);
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 1px;
+  user-select: none;
+}
+
+.v3-chamfer {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-btn-primary,
+  .v3-btn-secondary {
+    transition: none;
+  }
+}
