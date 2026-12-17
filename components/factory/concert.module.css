@@ -1,0 +1,96 @@
+.launch {
+  background:linear-gradient(110deg,#191329,#482e59 71%,#28193a);
+  border:1px solid #b89769;
+  color:#fff4dc;
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  min-height:clamp(47px,3.7vw,64px);
+  padding:0 17px;
+  font-size:clamp(14px,1.08vw,20px);
+  letter-spacing:.05em;
+  order:-1;
+}
+.launch span,.launch small {color:#ffda99}
+.launch small {font:12px var(--mono)}
+.launch:hover {background:#523569}
+html:has(.stage[open]) {overflow:hidden}
+.stage {
+  position:fixed;inset:0;margin:0;width:100vw;height:100dvh;
+  max-width:none;max-height:none;padding:0;border:0;overflow:hidden;
+  color:#fff7e9;background:radial-gradient(ellipse at 74% 45%,#412f54,#0a0915 70%);
+  --edge:clamp(22px,6vw,128px);
+}
+.stage[open] {display:flex;flex-direction:column;justify-content:space-between}
+.stage::backdrop {background:#080813}
+.photo,.shade,.ray,.orbit {position:absolute;inset:0;pointer-events:none}
+.photo {
+  background-size:cover;background-position:64% center;
+  transform:scale(var(--zoom,1));animation:reveal .67s cubic-bezier(.2,.6,.2,1) both;
+}
+@keyframes reveal {
+  from {clip-path:polygon(0 0,0 0,0 100%,0 100%);opacity:.25}
+  to {clip-path:polygon(0 0,125% 0,100% 100%,0 100%);opacity:1}
+}
+.shade {
+  background:linear-gradient(90deg,#090714db,transparent 83%),
+    linear-gradient(#090714bf,transparent 34%,#09071440 56%,#090714fa);
+}
+.ray {
+  width:1px;left:var(--sweep);transform:skew(-19deg);
+  background:linear-gradient(transparent,#fff5df,transparent);
+  opacity:calc(.22 + var(--hit,0)*.5);
+  box-shadow:0 0 17px 3px #c79cff;
+}
+.orbit {
+  inset:45% auto auto 73%;width:min(45vw,63vh);aspect-ratio:1;
+  transform:translate(-50%,-50%) rotate(var(--turn,0deg));
+  border:1px solid #fedc9c70;border-radius:50%;
+  opacity:calc(.56 + var(--hit,0)*.4);
+}
+.orbit:after,.orbit i {
+  content:"";position:absolute;inset:5%;border:1px solid #ffe1a1ab;border-radius:50%;
+}
+.orbit:after {border:3px dotted #ffe1a1a8}
+.orbit i {inset:32% -12%;transform:rotate(40deg)}
+.orbit i:nth-child(2){transform:rotate(110deg)}
+.orbit i:last-child{transform:rotate(165deg)}
+.orbit i:before {
+  content:"";position:absolute;top:50%;left:-4px;width:8px;height:8px;
+  background:#ffedc2;box-shadow:0 0 16px 5px #ffad69;border-radius:50%;
+}
+.top,.copy,.deck {position:relative;margin-inline:var(--edge)}
+.top,.controls,.deck nav {display:flex;align-items:center;gap:clamp(12px,2vw,38px)}
+.top {padding-top:max(3vh,env(safe-area-inset-top));font-size:14px}
+.top strong {margin-right:auto;font:600 16px var(--serif);letter-spacing:.12em}
+.stage button {min-height:44px;color:inherit;white-space:nowrap}
+.stage button:hover,.stage button[aria-current] {color:#ffda92}
+.copy {font-size:clamp(16px,1.45vw,28px);text-shadow:0 3px 22px #080614}
+.copy small {font:14px var(--mono);letter-spacing:.18em;color:#ffdfaa}
+.copy h2 {font:700 clamp(54px,7.2vw,144px)/1.24 var(--serif);letter-spacing:.08em;margin:.2em 0}
+.deck {padding-bottom:max(4vh,env(safe-area-inset-bottom))}
+.deck nav {justify-content:space-between;color:#ede6f0bd;gap:0;font-size:15px}
+.deck nav button {flex:1;border-bottom:1px solid #ffffff45}
+.deck nav button[aria-current] {border-bottom:2px solid}
+.controls {padding-top:2vh;font:14px var(--mono)}
+.controls input {flex:1;min-width:0;accent-color:#ffd59d;height:36px;cursor:pointer}
+.controls button {min-width:4em}
+@media(max-width:720px){
+  .launch {flex:1 0 100%;justify-content:center;min-height:44px}
+  .stage {--edge:5vw}
+  .top,.controls,.deck nav {font-size:12px;gap:7px}
+  .top strong {font-size:12px;letter-spacing:0}
+  .orbit {width:75vw;left:68%;top:30%}
+  .copy {margin-top:18vh;max-width:88%;line-height:1.7}
+  .photo {background-position:62% center}
+  .shade {background:linear-gradient(#070615ad,transparent 25%,#090714d1 61%,#090714)}
+}
+@media(max-height:520px){
+  .copy {margin-top:0;font-size:14px}
+  .copy h2 {font-size:36px;margin:0}
+  .top,.controls,.deck {padding-block:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .photo {animation:none;transform:none}
+  .orbit,.ray {display:none}
+}
