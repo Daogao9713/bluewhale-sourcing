@@ -1,4 +1,4 @@
-import LineFilm from "@/components/factory/LineFilm";
+import FieldLens from "@/components/xy11/FieldLens";
 import Link from "next/link";
 import Image from "next/image";
 import Header from "@/components/XingyueyangHeader";
@@ -16,6 +16,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <FieldLens />
         <section className={styles.entry} aria-labelledby="industries-title">
           <div className="ux-wrap">
             <div className="ux-eyebrow">Industry solutions</div>
@@ -59,7 +60,7 @@ export default function Home() {
               >
                 智慧工厂 →
               </Link>
-              <LineFilm />
+              <Link className="ux-btn ux-plain" href="/#spectra">光谱实验 →</Link>
             </div>
           </div>
         </section>
