@@ -1,3 +1,4 @@
+import Culture from "@/components/xy12/Culture";
 import FieldLens from "@/components/xy11/FieldLens";
 import Link from "next/link";
 import Image from "next/image";
@@ -64,9 +65,11 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <Culture />
       </main>
       <Footer />
       <FloatingAILauncher />
     </div>
   );
 }
+

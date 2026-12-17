@@ -1,11 +1,14 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import dynamic from "next/dynamic";
+import "../xy12/studio.css";
 import Image from "next/image";
 import Link from "next/link";
 import { points } from "./points";
 import { sceneFor } from "../xy4/picture";
 import "./plant.css";
 
+const PowerModel=dynamic(()=>import("../xy12/PowerModel"),{ssr:false,loading:()=> <p role="status">正在加载三维沙盘…</p>});
 type Row = { model?: string; slug?: string };
 const key = (s?: string) =>
   typeof s === "string" ? s.replace(/[-\s]/g, "").toUpperCase() : "";
@@ -26,6 +29,8 @@ export default function Plant() {
   const [index, change] = useState(0),
     [run, tour] = useState(false),
     [rows, catalog] = useState<Row[]>([]);
+  const [spatial,show]=useState(false);
+  const modal=useRef<HTMLDialogElement>(null);
   const map = useRef<HTMLDivElement>(null);
   const point = points[index],
     product = point.item;
@@ -103,6 +108,8 @@ export default function Plant() {
             <small>FIELD ATLAS　/　01</small>
             <h1>火电厂交互导览</h1>
           </div>
+          <div className="ut-modes">
+          <button onClick={()=>{tour(false);modal.current?.showModal();show(true)}} aria-haspopup="dialog">◇ 3D 沙盘</button>
           <button
             aria-pressed={run}
             onClick={() =>
@@ -111,7 +118,13 @@ export default function Plant() {
           >
             {run ? "Ⅱ　暂停导览" : "▶　自动导览"}
           </button>
+          </div>
         </div>
+        <dialog className="ut-theater" ref={modal} onClose={()=>show(false)} aria-label="火电厂三维沙盘">
+          <header><strong>火电厂　/　工艺示意</strong><button onClick={()=>modal.current?.close()}>关闭 ×</button></header>
+          <p>拖动旋转 · 滚轮或双指缩放 · 选择工序聚焦</p>
+          {spatial&&<PowerModel index={index} select={select}/>}
+        </dialog>
         <div
           className="pp-window"
           ref={map}
@@ -254,3 +267,4 @@ export default function Plant() {
     </main>
   );
 }
+
