@@ -82,9 +82,7 @@ export async function GET(req: Request) {
         .limit(100),
       db()
         .from("inquiries")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(50),
+        .select("id", { head: true, count: "exact" }),
     ]);
 
     const firstError =
@@ -94,12 +92,10 @@ export async function GET(req: Request) {
       inquiriesResult.error;
 
     if (firstError) {
-      console.error("[workspace:get]", firstError);
       return NextResponse.json(
         {
           success: false,
           error: "Failed to load workspace data.",
-          detail: firstError.message,
         },
         { status: 500 }
       );
@@ -110,10 +106,9 @@ export async function GET(req: Request) {
       projects: projectsResult.data || [],
       suppliers: suppliersResult.data || [],
       rfqs: rfqsResult.data || [],
-      inquiries: inquiriesResult.data || [],
-    });
-  } catch (error) {
-    console.error("[workspace:get]", error);
+      inquiryCount: inquiriesResult.count,
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
     return NextResponse.json(
       { success: false, error: "Server error." },
       { status: 500 }
