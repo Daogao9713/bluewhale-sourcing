@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
-import { resend } from "@/lib/resend";
 import {
   RequestValidationError,
   cleanString,
@@ -229,6 +228,7 @@ if (!rateLimit.allowed) {
 
     // 2. 邮件通知：即使邮件失败，也不影响表单提交成功
     try {
+      const { resend } = await import("@/lib/resend");
       await resend.emails.send({
         from:
   "UNIVERSE TECH 星玥阳 <onboarding@resend.dev>",
