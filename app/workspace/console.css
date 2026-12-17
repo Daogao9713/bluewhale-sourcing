@@ -1,0 +1,37 @@
+.os-frame{--night:#151321;--paper:#f4f3ef;--edge:#dad7df;--plum:#66469a;min-height:100vh;background:var(--paper);font-family:Arial,"PingFang SC","Microsoft Yahei",sans-serif;color:var(--night)}
+.os-frame .xy-workspace{background:var(--paper)!important;color:var(--night)!important}
+.os-frame .xy-workspace:before,.os-frame .xy-workspace:after,.os-frame .xy-liquid:before,.os-frame .xy-liquid:after{display:none!important}
+.os-frame :is(button,input:not([type=checkbox]),textarea,select,a,form,article,section,[class*=rounded-]:not(.h-1\.5)){border-radius:0!important}
+.os-frame :is(button,a){cursor:pointer}
+.os-frame :disabled{cursor:not-allowed;opacity:.52}
+.os-frame :focus-visible{outline:3px solid #996ce2!important;outline-offset:2px}
+.os-frame .xy-workspace-sidebar{background:linear-gradient(155deg,#251c38,#12111d 48%)!important;box-shadow:none!important;backdrop-filter:none!important}
+.os-frame .xy-workspace-sidebar .text-slate-500{color:#bcb1d0!important}
+.os-frame .xy-workspace-sidebar .xy-workspace-nav{color:#ddd8e8!important;min-height:44px;border:0!important;border-left:3px solid transparent!important;align-items:center;background:none!important;box-shadow:none!important}
+.os-frame .xy-workspace-nav b{color:#b5a1d4;font:11px monospace}
+.os-frame .xy-workspace-sidebar .xy-workspace-nav:is(:hover,.xy-workspace-nav-active){background:#ffffff13!important;color:white!important;border-left-color:#c9a3fb!important}
+.os-frame .xy-workspace-nav-active:before{display:none}
+.os-frame :is(.xy-workspace-topbar,.xy-workspace-panel,.xy-glass-panel,.xy-glass-button){background:#fff!important;border:1px solid var(--edge)!important;backdrop-filter:none!important;box-shadow:none!important;color:var(--night)!important}
+.os-frame .xy-workspace-topbar{border-top:2px solid var(--night)!important}
+.os-frame :is(.xy-cms-field,.field,input:not([type=checkbox],[type=radio],[type=file]),select,textarea){background:#fff!important;border:1px solid #c8c4d2!important;color:var(--night)!important;min-height:42px;max-width:100%;box-shadow:none!important}
+.os-frame :is(.xy-cms-primary,.bg-cyan-700,.bg-slate-950){background:var(--night)!important;color:white!important;box-shadow:none!important}
+.os-frame .xy-cms-primary:hover{background:var(--plum)!important}
+.os-frame table th{background:#eceaf1;color:#453956;font-size:12px}
+.os-frame table tbody tr:hover{background:#f3eefb}
+.os-frame .xy-workspace.place-items-center{background:linear-gradient(120deg,#100f1dfa,#20172ace),url(/xy5/plant.webp) center/cover!important}
+.os-frame .xy-workspace.place-items-center form{background:#fff!important;border-top:4px solid #b99ce3!important;color:var(--night);box-shadow:none!important}
+.os-home header{position:relative;isolation:isolate;padding:clamp(26px,4vw,68px);background:linear-gradient(97deg,#141121 18%,#20152cde 53%,#26153e38),url(/xy5/plant.webp) 70% 55%/cover;color:white}
+.os-home header span,.os-home small{display:block;font:11px/1.6 monospace;letter-spacing:.08em}
+.os-home header span{color:#e0c8ff}
+.os-home h1{font:500 clamp(27px,3.1vw,55px)/1.35 "Songti SC",SimSun,serif;margin:14px 0}
+.os-home p{font-size:14px;color:#eee8fb;line-height:1.8;max-width:34em}
+.os-home h2{font-size:18px;font-weight:600;margin:32px 0 14px}
+.os-stats,.os-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--edge);border:1px solid var(--edge)}
+.os-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+.os-home :is(button,a){text-align:left;background:white;padding:clamp(16px,2vw,32px);font-size:15px;color:#231a33}
+.os-home :is(button,a):hover{background:#f5efff;box-shadow:inset 0 -3px var(--plum)}
+.os-stats span{color:var(--plum);font-size:13px}
+.os-stats strong{display:block;font:500 38px/1.7 Arial}
+.os-home small{color:#655f72}
+.os-links small{margin-bottom:12px}
+@media(max-width:800px){.os-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.os-links{grid-template-columns:1fr}.os-home :is(button,a){padding:13px}.os-home header{padding:22px}.os-home h2{margin-top:22px}.os-home header span{font-size:10px}.os-stats span{font-size:12px}.os-home small{letter-spacing:0}}

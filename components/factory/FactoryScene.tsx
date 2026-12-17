@@ -51,7 +51,7 @@ export default function FactoryScene(props: Props) {
     orbit.target.set(0, 1, 0);
     orbit.enableDamping = true;
     orbit.enablePan = false;
-    orbit.minDistance = 12;
+    orbit.minDistance = 4;
     orbit.maxDistance = 55;
     orbit.maxPolarAngle = Math.PI * .47;
     orbit.minPolarAngle = .15;
@@ -62,15 +62,15 @@ export default function FactoryScene(props: Props) {
     Object.assign(light.shadow.camera, { left: -20, right: 20, top: 15, bottom: -15 });
     light.shadow.bias = -.001;
     scene.add(light);
-    const rim = new THREE.DirectionalLight(0x5bdfff, 3); rim.position.set(5, 8, -12); scene.add(rim);
+    const rim = new THREE.DirectionalLight(0xb09afc, 3); rim.position.set(5, 8, -12); scene.add(rim);
 
     const mats = {
       steel: new THREE.MeshStandardMaterial({ color: 0xacc2d2, metalness: .72, roughness: .3 }),
       white: new THREE.MeshStandardMaterial({ color: 0xd9e6ee, metalness: .35, roughness: .32 }),
-      navy: new THREE.MeshStandardMaterial({ color: 0x1c3349, metalness: .5, roughness: .4 }),
+      navy: new THREE.MeshStandardMaterial({ color: 0x302b49, metalness: .5, roughness: .4 }),
       dark: new THREE.MeshStandardMaterial({ color: 0x0b1726, metalness: .3, roughness: .5 }),
-      amber: new THREE.MeshStandardMaterial({ color: 0xffb631, metalness: .4, roughness: .35 }),
-      cyan: new THREE.MeshStandardMaterial({ color: 0x46d6ef, emissive: 0x199eb5, emissiveIntensity: .6, roughness: .35 }),
+      amber: new THREE.MeshStandardMaterial({ color: 0xe2a363, metalness: .4, roughness: .35 }),
+      cyan: new THREE.MeshStandardMaterial({ color: 0xd4c0ff, emissive: 0x8756be, emissiveIntensity: .6, roughness: .35 }),
       green: new THREE.MeshStandardMaterial({ color: 0x62f1b1, emissive: 0x1ad583, emissiveIntensity: .8 }),
       red: new THREE.MeshStandardMaterial({ color: 0xff586c, emissive: 0xa70f2b, emissiveIntensity: 1.4, metalness: .25, roughness: .3 }),
       redGlass: new THREE.MeshStandardMaterial({ color: 0xff405a, emissive: 0x9b1028, emissiveIntensity: 1.2, transparent: true, opacity: .18, roughness: .15, depthWrite: false }),
@@ -147,11 +147,23 @@ export default function FactoryScene(props: Props) {
         box(group, 0, 2.5, 0, .5, .6, .5, mats.navy);
         box(group, 0, 1.9, 0, .012, .7, .012, mats.cyan);
       } else if (i === 5) {
-        for (const xx of [-1.05, 1.05]) for (const z of [-.85, .85]) box(group, xx, 2.25, z, .28, 4, .28, mats.white);
-        box(group, 0, 4.3, 0, 2.75, .9, 2.5, mats.white);
-        box(group, 0, 4.28, 1.27, 1.8, .25, .03, mats.navy);
-        box(group, 0, 1.43, 0, 1.8, .4, 1.8, mats.steel);
-        box(group, 0, 3.28, 0, .6, 1.2, .6, mats.steel);
+        // Open front shows the slider-crank and guide bushings.
+        box(group,0,3.99,-.49,2.78,1.39,1.23,mats.white);
+        box(group,0,4.72,-.49,2.9,.1,1.36,mats.navy);
+        box(group,0,1.27,0,2.7,.17,2.3,mats.navy);
+        box(group,0,1.395,0,1.68,.09,1.44,mats.steel);
+        for(const x of [-1.14,1.14]){
+          box(group,x,2.47,-.94,.38,4.32,.45,mats.white);
+          box(group,x,3.96,.22,.38,1.4,.35,mats.navy);
+          for(let n=0;n<6;n++) box(group,x,3.6+n*.13,.41,.23,.036,.04,mats.steel);
+          for(const z of [-.93,.93]){
+            const post=roller(group,x,2.38,z,.092,2.04);
+            post.rotation.x=0;
+            box(group,x,3.37,z,.35,.18,.34,mats.navy);
+            box(group,x,.7,z,.39,1.14,.4,mats.white);
+          }
+        }
+        box(group,0,3.46,.23,2.65,.16,.24,mats.white);
       } else {
         for (const xx of [-1.1, 1.1]) box(group, xx, 1.8, 0, .22, 3, 2, mats.white);
         box(group, 0, 3.15, 0, 2.5, .3, 2.2, mats.white);
@@ -163,7 +175,34 @@ export default function FactoryScene(props: Props) {
       box(group, .82, 1.5, 1.18, .55, .44, .15, mats.dark);
       box(group, .82, 1.53, 1.27, .43, .28, .015, mats.cyan);
     });
-    const ram = box(groups[5], 0, 2.35, 0, 1.85, .5, 1.8, mats.amber);
+    const press=groups[5];
+    const ram=new THREE.Group();press.add(ram);
+    box(ram,0,0,0,2.02,.32,1.98,mats.amber);
+    box(ram,0,-.2,0,1.56,.08,1.38,mats.navy);
+    for(const x of [-1.14,1.14]) for(const z of [-.93,.93]){
+      const sleeve=roller(ram,x,0,z,.155,.43,mats.steel);
+      sleeve.rotation.x=0;
+    }
+    for(let n=-4;n<=4;n++)box(ram,n*.19,0,1,.09,.29,.02,mats.dark).rotation.z=-.32;
+    const wheel=new THREE.Group();press.add(wheel);wheel.position.set(0,4.13,.53);
+    const rimGeo=new THREE.TorusGeometry(.76,.089,8,48);geometries.push(rimGeo);
+    wheel.add(new THREE.Mesh(rimGeo,mats.amber));
+    for(let i=0;i<4;i++)box(wheel,0,0,0,.095,1.48,.12,mats.steel).rotation.z=i*Math.PI/4;
+    roller(wheel,0,0,0,.225,.39,mats.navy);
+    roller(wheel,0,.38,.24,.105,.48,mats.amber);
+    const rod=box(press,0,0,.91,.17,1,.14,mats.steel);
+    const wrist=roller(ram,0,.19,.91,.13,.27,mats.navy);
+    wrist.position.z=.95;
+    function drive(angle:number){
+      const radius=.38,length=1.86;
+      const x=-radius*Math.sin(angle), pinY=4.13+radius*Math.cos(angle);
+      const dy=Math.sqrt(length*length-x*x);
+      wheel.rotation.z=angle;
+      ram.position.y=pinY-dy-.19;
+      rod.position.set(x/2,pinY-dy/2,.91);
+      rod.scale.y=length;rod.rotation.z=-Math.atan2(x,dy);
+    }
+    drive(0);
     const scanner = box(groups[6], 0, 1.3, 0, .025, .04, 1.3, mats.green);
     const filmWeb = groups[3].children.find(child => child.userData.filmWeb) as THREE.Mesh | undefined;
     const aoiPart = box(groups[6], 0, 1.36, 0, .62, .08, .92, mats.steel);
@@ -230,9 +269,13 @@ export default function FactoryScene(props: Props) {
       camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.setSize(width, height); homeCamera(); invalidate.current();
     }); resize.observe(root);
     cameraAction.current = action => {
-      if (action === 'top') { camera.position.set(0, 33, .01); orbit.target.set(0, 0, 0); }
+      if(action==='press'){
+        const x=press.position.x;
+        orbit.target.set(x,2.65,0);
+        camera.position.set(x+2,3.35,Math.max(8,5/camera.aspect));
+      } else if (action === 'top') { camera.position.set(0, 33, .01); orbit.target.set(0, 0, 0); }
       else if (action === 'front') { camera.position.set(0, 12, 33); orbit.target.set(0, 1, 0); }
-      else if (action === 'in' || action === 'out') camera.position.sub(orbit.target).multiplyScalar(action === 'in' ? .85 : 1.15).clampLength(12, 55).add(orbit.target);
+      else if (action === 'in' || action === 'out') camera.position.sub(orbit.target).multiplyScalar(action === 'in' ? .85 : 1.15).clampLength(4, 55).add(orbit.target);
       else homeCamera();
       orbit.update(); invalidate.current();
     };
@@ -274,7 +317,7 @@ export default function FactoryScene(props: Props) {
         phase += dt * p.params.speed / 60;
         loaderPhase += dt * p.params.loader / 60;
         unloaderPhase += dt * p.params.unloader / 60;
-        ram.position.y = 2.15 + Math.cos(phase * Math.PI * 2) * .38;
+        drive(phase * Math.PI * 2);
         scanner.position.x = Math.sin(phase * 3) * .9;
         loader.shoulder.rotation.y = Math.sin(loaderPhase * 3) * .8 - 1;
         loader.elbow.rotation.z = Math.sin(loaderPhase * 3) * .35;
@@ -330,7 +373,8 @@ export default function FactoryScene(props: Props) {
     <div ref={host} className="factory-scene-canvas" />
     {props.warning ? <div className="factory-scene-alert" role="status"><span>AOI LIVE</span><strong>{props.defects.wear ? '模具磨损 · NG 隔离' : props.defects.filmError > .08 ? '膜面异常 · 缺陷标记' : props.buffer > 10 ? '下料积料 · 缓冲上升' : '边缘毛刺 · NG 分流'}</strong><small>红色工件正在进入隔离料框</small></div> : null}
     {failed ? <div className="factory-scene-fallback"><strong>当前设备未能加载 3D 视图</strong><p>仍可使用下方工序、参数和 AI 完整体验仿真。</p><div>{stations.map((s, i) => <button key={s.name} onClick={() => props.onSelect(i)}>{i + 1}. {s.name}</button>)}</div></div> : null}
-    <div className="factory-camera-tools" aria-label="三维视角">
+    <div style={{maxWidth:"98%",overflowX:"auto"}} className="factory-camera-tools" aria-label="三维视角">
+      <button onClick={()=>{props.onSelect(5);cameraAction.current('press')}}>冲压特写</button>
       <button onClick={() => cameraAction.current('home')}>透视</button>
       <button onClick={() => cameraAction.current('top')}>俯视</button>
       <button onClick={() => cameraAction.current('front')}>正面</button>
@@ -339,3 +383,4 @@ export default function FactoryScene(props: Props) {
     </div>
   </div>;
 }
+

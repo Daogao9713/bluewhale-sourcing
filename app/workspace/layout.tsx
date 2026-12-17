@@ -1,3 +1,4 @@
+import "./console.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function WorkspaceLayout({ children }: { children: ReactNode }) {
-  return children;
+  return <div className="os-frame">{children}</div>;
 }

@@ -1,0 +1,27 @@
+.ut-culture{background:#f4efe6;color:#221e2c;padding-block:clamp(44px,6vw,120px);--accent:#a6372b}
+.ut-manifest{display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:6%}
+.ut-manifest h2{font:600 clamp(42px,4.6vw,84px)/1.22 var(--serif);letter-spacing:.08em;margin:24px 0;scroll-margin:120px}
+.ut-culture p{line-height:2;color:#554e50;max-width:32em}
+.ut-manifest a{display:inline-block;border-bottom:1px solid;margin-top:24px;padding-bottom:4px}
+.ut-moon{width:100%;display:block}
+.ut-dial{transform-origin:480px 201px}
+@media(prefers-reduced-motion:no-preference){.ut-dial{animation:ut-eclipse 28s ease-in-out infinite alternate}@keyframes ut-eclipse{to{transform:rotate(27deg)}}}
+.ut-ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;margin-top:54px}
+.ut-ideas article{border-top:1px solid #aaa098;padding-top:24px}
+.ut-ideas small{color:#9f3a26;font:14px var(--mono)}
+.ut-ideas h3{font:600 23px var(--serif);margin:15px 0}
+.ut-modes{display:flex;gap:10px;pointer-events:auto}
+.pp .ut-modes button:first-child{color:#1b1421;background:#ffdaad}
+html:has(.ut-theater[open]){overflow:hidden}
+.ut-theater{margin:auto;width:min(1150px,96vw);max-height:94dvh;padding:18px;background:#141122;color:white;border:1px solid #947686}
+.ut-theater::backdrop{background:#0a0815e6}
+.ut-theater header,.ut-model-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.ut-theater p{font-size:14px;color:#d8cbe2;margin:10px 0}
+.ut-theater button{padding:9px 15px;border:1px solid #b6a6c780;font-size:14px}
+.ut-model{height:clamp(240px,58dvh,660px);background:radial-gradient(circle at 80% 21%,#ffdaab 0 3%,#f6b27133 3.2%,transparent 16%),linear-gradient(#18132e,#604971 53%,#281f3a 53.2%,#100e1b);overflow:hidden}
+.ut-model canvas{display:block;touch-action:none}
+.ut-model-tools{margin-top:12px}
+.ut-model-tools button{flex:1;white-space:nowrap}
+.ut-theater button:is(:hover,[aria-pressed=true]){background:#ffdaa5;color:#161322}
+@media(max-width:800px){.ut-manifest,.ut-ideas{grid-template-columns:1fr;gap:26px}.ut-culture .ux-eyebrow{letter-spacing:.06em;font-size:11px}.ut-modes{flex-direction:column;gap:4px}.ut-theater{padding:10px}.ut-model-tools button{flex:1 0 28%;padding:9px 3px}.ut-theater p{font-size:12px}}
+

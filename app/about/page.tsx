@@ -1,3 +1,4 @@
+import Culture from "@/components/xy12/Culture";
 import Link from "next/link";
 import XingyueyangSiteLayout from "@/components/XingyueyangSiteLayout";
 import { company } from "@/lib/xingyueyang";
@@ -74,6 +75,7 @@ export default function Page() {
           </div>
         </section>
 
+        <Culture full />
         <section className="border-y border-slate-200/60 bg-white/35">
           <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8 lg:py-20">
             <div className="grid gap-4 lg:grid-cols-3">

@@ -3,6 +3,7 @@
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import LineFilm from "../factory/LineFilm";
 import dynamic from "next/dynamic";
 
 const Workshop = dynamic(() => import("./Workshop"), {
@@ -84,6 +85,14 @@ export default function Hero() {
             alt=""
           />
         </div>
+        <svg className="ut-orbit" viewBox="0 0 600 600" aria-hidden="true">
+          <g fill="none" stroke="currentColor" strokeWidth="0.8">
+            <circle cx="300" cy="300" r="251" strokeDasharray="1 7" strokeWidth="5"/>
+            <ellipse cx="300" cy="300" rx="299" ry="112" transform="rotate(-32 300 300)"/>
+            <path d="M74 463L537 129M295 49h10M300 44v10M44 300h10M49 295v10"/>
+          </g>
+          <g className="ut-path" fill="currentColor"><circle cx="300" cy="49" r="4"/><circle cx="300" cy="551" r="2"/></g>
+        </svg>
         <div className="ux-wrap ux-copy">
           <div key={scene.tag} aria-live="polite">
             <div className="ux-eyebrow">{scene.tag}</div>
@@ -103,8 +112,9 @@ export default function Hero() {
                 {scene.action}
                 <span aria-hidden>↗</span>
               </Link>
+              <LineFilm />
               <button
-                className="ux-btn ux-plain"
+                className="ut-lab"
                 onClick={() => {
                   modal.current?.showModal();
                   setOpen(true);
