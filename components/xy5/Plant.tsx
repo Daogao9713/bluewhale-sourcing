@@ -25,7 +25,7 @@ export default function Plant() {
       : "";
   useEffect(() => {
     const ac = new AbortController();
-    fetch("/api/products", { signal: ac.signal })
+    fetch("/api/products?view=links", { signal: ac.signal })
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data?.products)) catalog(data.products);
