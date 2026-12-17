@@ -1,2 +1,53 @@
-import {NextResponse} from "next/server";import {db} from "@/lib/database/server";import {verifyWorkspaceKey} from "@/lib/workspace-auth";
-export async function POST(req:Request){const a=verifyWorkspaceKey(req);if(!a.ok)return NextResponse.json({error:a.error},{status:a.status});try{const form=await req.formData();const file=form.get("file");if(!(file instanceof File))return NextResponse.json({error:"File required."},{status:400});if(file.size>10*1024*1024)return NextResponse.json({error:"Image must be under 10MB."},{status:400});if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type))return NextResponse.json({error:"Unsupported image type."},{status:400});const ext=(file.name.split(".").pop()||"jpg").toLowerCase();const folder=String(form.get("folder")||"products").replace(/[^a-z0-9_-]/gi,"")||"products";const path=`${folder}/${Date.now()}-${crypto.randomUUID().slice(0,8)}.${ext}`;const {error}=await db().storage.from("xingyueyang-media").upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;const {data}=db().storage.from("xingyueyang-media").getPublicUrl(path);return NextResponse.json({success:true,url:data.publicUrl,path})}catch(e:unknown){return NextResponse.json({error:e instanceof Error?e.message:"Upload failed."},{status:500})}}
+import { db } from "@/lib/database/server";
+import { readBoundedBody, RequestValidationError } from "@/lib/security/request";
+import { verifyWorkspaceKey } from "@/lib/workspace-auth";
+
+const FILE_LIMIT = 10 * 1024 * 1024;
+const FORM_LIMIT = FILE_LIMIT + 64 * 1024;
+const extensions = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+  ["image/gif", "gif"],
+]);
+
+function failure(error: string, status: number) {
+  return Response.json({ error }, { status, headers: { "Cache-Control": "private, no-store" } });
+}
+
+export async function POST(req: Request) {
+  const auth = verifyWorkspaceKey(req);
+  if (!auth.ok) return failure(auth.error, auth.status);
+
+  const type = req.headers.get("content-type") ?? "";
+  if (type.split(";", 1)[0].trim().toLowerCase() !== "multipart/form-data") {
+    return failure("Expected multipart/form-data.", 415);
+  }
+
+  let form: FormData;
+  try {
+    // Limit the entire envelope (including other fields) before multipart parsing.
+    const bytes = await readBoundedBody(req, FORM_LIMIT);
+    form = await new Response(bytes, { headers: { "Content-Type": type } }).formData();
+  } catch (error) {
+    if (error instanceof RequestValidationError) return failure(error.message, error.status);
+    return failure("Invalid form data.", 400);
+  }
+
+  const file = form.get("file");
+  if (!(file instanceof File) || !file.size) return failure("File required.", 400);
+  if (file.size > FILE_LIMIT) return failure("Image exceeds 10 MiB.", 413);
+  const ext = extensions.get(file.type);
+  if (!ext) return failure("Unsupported image type.", 415);
+  const folder = String(form.get("folder") || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 80) || "products";
+  const path = `${folder}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  try {
+    const bucket = db().storage.from("xingyueyang-media");
+    const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
+    if (error) return failure("Upload failed.", 500);
+    const { data } = bucket.getPublicUrl(path);
+    return Response.json({ success: true, url: data.publicUrl, path });
+  } catch {
+    return failure("Upload failed.", 500);
+  }
+}

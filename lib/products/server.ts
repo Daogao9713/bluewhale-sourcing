@@ -4,6 +4,18 @@ import { db } from "@/lib/database/server";
 const PRODUCT_FIELDS =
   "id,model,name,slug,category,description,subtitle,image_url,features,applications,specifications,featured,sort_order,status";
 
+// The plant guide resolves model numbers to product pages without loading the catalog.
+export async function publicProductLinks() {
+  const { data, error } = await db()
+    .from("xy_products")
+    .select("model,slug")
+    .eq("status", "active")
+    .order("sort_order");
+
+  if (error) throw error;
+  return data || [];
+}
+
 export async function publicProducts(featured = false) {
   const client = db();
 

@@ -1,120 +1,36 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
-import { resend } from "@/lib/resend";
+import { db } from "@/lib/database/server";
+import { limits, validEmail, type InquiryData } from "@/lib/inquiry-fields";
+import { saveInquiryOnce } from "@/lib/security/inquiry-idempotency";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import {
   RequestValidationError,
-  cleanString,
   objectBody,
   readJsonBody,
 } from "@/lib/security/request";
 
-import { checkRateLimit } from "@/lib/security/rate-limit";
-
-
-
-const EMAIL_PATTERN =
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const ALLOWED_LANGUAGES = new Set([
-  "zh",
-  "en",
-  "ja",
-]);
-
-function optionalString(
-  value: unknown,
-  maxLength: number
-) {
-  return cleanString(value, maxLength);
-}
-
-function requiredEmail(value: unknown) {
-  if (typeof value !== "string") {
-    throw new RequestValidationError(
-      "Valid email is required.",
-      400
-    );
+function validateInquiry(body: Record<string, unknown>): InquiryData {
+  const data = {} as InquiryData;
+  for (const field of Object.keys(limits) as (keyof InquiryData)[]) {
+    const value = body[field] ?? "";
+    if (typeof value !== "string" || value.trim().length > limits[field]) {
+      throw new RequestValidationError("Invalid field or length.");
+    }
+    data[field] = value.trim();
   }
-
-  const email = value
-    .trim()
-    .toLowerCase();
-
-  if (
-    !email ||
-    email.length > 254 ||
-    !EMAIL_PATTERN.test(email)
-  ) {
-    throw new RequestValidationError(
-      "Valid email is required.",
-      400
-    );
+  data.email = data.email.toLowerCase();
+  if (!validEmail(data.email)) {
+    throw new RequestValidationError("Valid email is required.");
   }
-
-  return email;
+  data.preferredLanguage = data.preferredLanguage.toLowerCase();
+  if (!["", "zh", "ja", "en"].includes(data.preferredLanguage)) {
+    throw new RequestValidationError("Invalid language.");
+  }
+  return data;
 }
 
-function normalizeLanguage(
-  value: unknown
-) {
-  const language =
-    cleanString(value, 8).toLowerCase();
-
-  return ALLOWED_LANGUAGES.has(language)
-    ? language
-    : "";
-}
-
-
-function validateInquiry(
-  body: Record<string, unknown>
-) {
-  return {
-    companyName: optionalString(
-      body.companyName,
-      200
-    ),
-    contactName: optionalString(
-      body.contactName,
-      120
-    ),
-    email: requiredEmail(body.email),
-    phone: optionalString(
-      body.phone,
-      80
-    ),
-    country: optionalString(
-      body.country,
-      120
-    ),
-    preferredLanguage:
-      normalizeLanguage(
-        body.preferredLanguage
-      ),
-    productName: optionalString(
-      body.productName,
-      240
-    ),
-    modelNumber: optionalString(
-      body.modelNumber,
-      160
-    ),
-    quantity: optionalString(
-      body.quantity,
-      80
-    ),
-
-    message: optionalString(
-      body.message,
-      5000
-    ),
-  };
-}
-
-function escapeHtml(
-  value: unknown
-) {
-  return String(value ?? "")
+function emailValue(value: string) {
+  return (value || "-")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
@@ -122,124 +38,41 @@ function escapeHtml(
     .replaceAll("'", "&#039;");
 }
 
-function emailValue(
-  value: unknown
-) {
-  const text = String(value ?? "").trim();
-
-  return text
-    ? escapeHtml(text)
-    : "-";
-}
-
-function emailMultilineValue(
-  value: unknown
-) {
-  const text = String(value ?? "").trim();
-
-  return text
-    ? escapeHtml(text).replace(
-        /\r?\n/g,
-        "<br />"
-      )
-    : "-";
-}
-
-export async function POST(req: Request) {
-  try {
-    const body = objectBody(
-      await readJsonBody(req, 20_000)
-    );
-
-    const {
-  companyName,
-  contactName,
-  email,
-  phone,
-  country,
-  preferredLanguage,
-  productName,
-  modelNumber,
-  quantity,
-  message,
-} = validateInquiry(body);
-
-
-
-const rateLimit =
-  await checkRateLimit(req, {
+async function saveInquiry(req: Request, data: InquiryData): Promise<"limited" | "saved"> {
+  const rateLimit = await checkRateLimit(req, {
     scope: "inquiry",
     limit: 5,
     windowSeconds: 60 * 60,
   });
+  if (!rateLimit.allowed) return "limited";
 
-if (!rateLimit.allowed) {
-  return NextResponse.json(
-    {
-      success: false,
-      error:
-        "Too many inquiries. Please try again later.",
-    },
-    {
-      status: 429,
-      headers: {
-        "Retry-After": "3600",
-      },
-    }
-  );
-}
+  const {
+    companyName, contactName, email, phone, country, preferredLanguage,
+    productName, modelNumber, quantity, message,
+  } = data;
+  const { error } = await db().from("inquiries").insert({
+    company_name: companyName,
+    contact_name: contactName,
+    email,
+    phone,
+    country,
+    preferred_language: preferredLanguage,
+    product_name: productName,
+    model_number: modelNumber,
+    quantity,
+    needs_ems: false,
+    message,
+  });
+  if (error) throw new Error("Inquiry insert failed");
 
-
-
-
-
-
-
-    // 1. 先保存到 Supabase
-    const { error: insertError } = await supabaseAdmin
-      .from("inquiries")
-      .insert({
-        company_name: companyName,
-        contact_name: contactName,
-        email,
-        phone,
-        country,
-        preferred_language: preferredLanguage,
-        product_name: productName,
-        model_number: modelNumber,
-        quantity,
-        needs_ems: false,
-        message,
-      });
-
-    if (insertError) {
-      console.error(
-        "[inquiry:database]",
-        insertError
-      );
-
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Failed to save inquiry",
-        },
-        { status: 500 }
-      );
-    }
-
-    // 2. 邮件通知：即使邮件失败，也不影响表单提交成功
-    try {
-      await resend.emails.send({
-        from:
-  "UNIVERSE TECH 星玥阳 <onboarding@resend.dev>",
-
-to:
-  process.env.NOTIFICATION_EMAIL!,
-
-subject:
-  "星玥阳官网 · 新的项目咨询",
-
-html: `
+  // A notification failure must never cause another database insert.
+  try {
+    const { resend } = await import("@/lib/resend");
+    const notification = await resend.emails.send({
+      from: "UNIVERSE TECH 星玥阳 <onboarding@resend.dev>",
+      to: process.env.NOTIFICATION_EMAIL!,
+      subject: "星玥阳官网 · 新的项目咨询",
+      html: `
   <h2>星玥阳官网收到新的项目咨询</h2>
 
   <p><strong>公司：</strong>${emailValue(companyName)}</p>
@@ -256,44 +89,47 @@ html: `
   <p><strong>项目规模 / 数量：</strong>${emailValue(quantity)}</p>
 
   <p><strong>项目需求：</strong></p>
-  <p>${emailMultilineValue(message)}</p>
+  <p>${emailValue(message).replace(/\r?\n/g, "<br />")}</p>
 `,
-      });
-    } catch (emailError) {
-      console.error("[inquiry:email]", emailError);
-    }
+    });
+    if (notification.error) console.error("[inquiry:email] notification rejected");
+  } catch {
+    console.error("[inquiry:email] notification unavailable");
+  }
+  return "saved";
+}
 
-    // 3. 只要 Supabase 保存成功，就返回成功
-    return NextResponse.json(
-      {
-        success: true,
-      },
-      { status: 200 }
+function failure(status: number, error: string, headers?: HeadersInit) {
+  return NextResponse.json({ success: false, error }, { status, headers });
+}
+
+export async function POST(req: Request) {
+  try {
+    const data = validateInquiry(objectBody(await readJsonBody(req, 20_000)));
+    const outcome = await saveInquiryOnce(
+      req.headers.get("Idempotency-Key"),
+      data,
+      () => saveInquiry(req, data),
     );
+    switch (outcome) {
+      case "invalid":
+        return failure(400, "Invalid submission key.");
+      case "conflict":
+        return failure(409, "Submission key already used.");
+      case "busy":
+        return failure(503, "Please try again later.");
+      case "limited":
+        return failure(429, "Too many inquiries. Please try again later.", {
+          "Retry-After": "3600",
+        });
+      case "saved":
+        return NextResponse.json({ success: true });
+    }
   } catch (error) {
-    if (
-      error instanceof
-      RequestValidationError
-    ) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: error.message,
-        },
-        {
-          status: error.status,
-        }
-      );
+    if (error instanceof RequestValidationError) {
+      return failure(error.status, error.message);
     }
-
-    console.error("[inquiry:api]", error);
-
-    return NextResponse.json(
-      {
-        success: false,
-        error: "Server error",
-      },
-      { status: 500 }
-    );
+    console.error("[inquiry:api] submission failed");
+    return failure(500, "Server error");
   }
 }

@@ -11,14 +11,25 @@ type SiteLanguageContextValue = {
 
 const SiteLanguageContext = createContext<SiteLanguageContextValue | null>(null);
 
+// Keep a choice across client-side navigation even if storage is disabled.
+let sessionLanguage: SiteLang | undefined;
+
 export function SiteLanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<SiteLang>("zh");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("bluewhale_site_lang");
-    if (stored === "zh" || stored === "ja" || stored === "en") {
-      window.setTimeout(() => setLangState(stored), 0);
-    }
+    const timer = window.setTimeout(() => {
+      try {
+        const stored = window.localStorage.getItem("bluewhale_site_lang");
+        if (!sessionLanguage && (stored === "zh" || stored === "ja" || stored === "en")) {
+          setLangState(stored);
+        }
+      } catch {
+        // Some browsers deny access to local storage.
+      }
+      if (sessionLanguage) setLangState(sessionLanguage);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -28,7 +39,12 @@ export function SiteLanguageProvider({ children }: { children: ReactNode }) {
 
   function setLang(value: SiteLang) {
     setLangState(value);
-    window.localStorage.setItem("bluewhale_site_lang", value);
+    sessionLanguage = value;
+    try {
+      window.localStorage.setItem("bluewhale_site_lang", value);
+    } catch {
+      // Continue with the in-memory selection.
+    }
   }
 
   const value = useMemo(

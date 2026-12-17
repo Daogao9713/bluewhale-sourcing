@@ -1,3 +1,4 @@
+import { readWorkspaceBody } from "@/lib/security/workspace-body";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
@@ -88,7 +89,7 @@ async function revision(
     news_id: newsId,
     snapshot,
   });
-  if (error) console.warn("[cms:revision]", error.message);
+  if (error) console.warn("[cms:revision] Save failed.");
 }
 
 export async function GET(req: Request) {
@@ -113,7 +114,6 @@ export async function GET(req: Request) {
 
   const { data, error } = await query;
   if (error) {
-    console.error("[cms:list]", error);
     return NextResponse.json({ success: false, error: "Failed to load news." }, { status: 500 });
   }
 
@@ -124,7 +124,9 @@ export async function POST(req: Request) {
   const blocked = deny(req);
   if (blocked) return blocked;
 
-  const body = await req.json();
+  const input = await readWorkspaceBody(req, 2 * 1024 * 1024);
+  if (!input.ok) return input.response;
+  const body = input.body;
   const payload = makePayload(body);
   if (!payload.ok) {
     return NextResponse.json({ success: false, error: payload.error }, { status: 400 });
@@ -136,7 +138,6 @@ export async function POST(req: Request) {
 
   const { data, error } = await db().from("company_news").insert(item).select(NEWS_FIELDS).single();
   if (error) {
-    console.error("[cms:create]", error);
     return NextResponse.json(
       { success: false, error: error.code === "23505" ? "Slug already exists." : "Failed to create news." },
       { status: error.code === "23505" ? 409 : 500 }
@@ -151,7 +152,9 @@ export async function PATCH(req: Request) {
   const blocked = deny(req);
   if (blocked) return blocked;
 
-  const body = await req.json();
+  const input = await readWorkspaceBody(req, 2 * 1024 * 1024);
+  if (!input.ok) return input.response;
+  const body = input.body;
   const id = text(body?.id, 80);
   if (!id) return NextResponse.json({ success: false, error: "News id is required." }, { status: 400 });
 
@@ -164,7 +167,6 @@ export async function PATCH(req: Request) {
   const { data, error } = await db().from("company_news").update(item).eq("id", id).select(NEWS_FIELDS).single();
 
   if (error) {
-    console.error("[cms:update]", error);
     return NextResponse.json({ success: false, error: "Failed to update news." }, { status: 500 });
   }
 

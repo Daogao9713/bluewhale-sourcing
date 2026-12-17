@@ -1,3 +1,4 @@
+import { readWorkspaceBody } from "@/lib/security/workspace-body";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
   const { data, error } = await db().from("xy_products").select("*").order("sort_order");
 
   return error
-    ? NextResponse.json({ error: error.message }, { status: 500 })
+    ? NextResponse.json({ error: "Database operation failed." }, { status: 500 })
     : NextResponse.json({ success: true, products: data || [] });
 }
 
@@ -22,7 +23,9 @@ export async function POST(req: Request) {
   const a = verifyWorkspaceKey(req);
   if (!a.ok) return deny(a);
 
-  const b = await req.json();
+  const input = await readWorkspaceBody(req);
+  if (!input.ok) return input.response;
+  const b = input.body;
   const model = String(b.model || "").trim();
   const name = String(b.name || "").trim();
 
@@ -57,6 +60,6 @@ export async function POST(req: Request) {
   const { data, error } = await db().from("xy_products").insert(row).select("*").single();
 
   return error
-    ? NextResponse.json({ error: error.message }, { status: 500 })
+    ? NextResponse.json({ error: "Database operation failed." }, { status: 500 })
     : NextResponse.json({ success: true, product: data });
 }

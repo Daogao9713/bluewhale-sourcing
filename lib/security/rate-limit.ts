@@ -59,8 +59,7 @@ export async function checkRateLimit(
   if (error) {
     console.error(
       "[rate-limit]",
-      options.scope,
-      error
+      options.scope
     );
 
     /*

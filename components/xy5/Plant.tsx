@@ -9,6 +9,19 @@ import "./plant.css";
 type Row = { model?: string; slug?: string };
 const key = (s?: string) =>
   typeof s === "string" ? s.replace(/[-\s]/g, "").toUpperCase() : "";
+function centerPoint(view: HTMLDivElement | null, index: number) {
+  const stage = view?.firstElementChild;
+  if (!view || !stage) return;
+  const rect = stage.getBoundingClientRect();
+  const origin = view.scrollLeft + rect.left - view.getBoundingClientRect().left;
+  view.scrollTo({
+    left: origin + (rect.width * points[index].x) / 1440 - view.clientWidth / 2,
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
+}
+
 export default function Plant() {
   const [index, change] = useState(0),
     [run, tour] = useState(false),
@@ -25,7 +38,7 @@ export default function Plant() {
       : "";
   useEffect(() => {
     const ac = new AbortController();
-    fetch("/api/products", { signal: ac.signal })
+    fetch("/api/products?view=links", { signal: ac.signal })
       .then((r) => r.json())
       .then((data) => {
         if (Array.isArray(data?.products)) catalog(data.products);
@@ -34,6 +47,7 @@ export default function Plant() {
     function sync() {
       const i = points.findIndex((s) => location.hash === "#" + s.id);
       change(Math.max(0, i));
+      centerPoint(map.current, Math.max(0, i));
       tour(false);
     }
     function stop() {
@@ -51,31 +65,35 @@ export default function Plant() {
   useEffect(() => {
     const el = map.current;
     if (!el) return;
-    function center() {
-      if (el)
-        el.scrollTo({
-          left: (el.scrollWidth * point.x) / 1440 - el.clientWidth / 2,
-          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-            ? "instant"
-            : "smooth",
-        });
-    }
-    center();
+    const center = () => centerPoint(el, index);
     window.addEventListener("resize", center);
     return () => window.removeEventListener("resize", center);
-  }, [point]);
+  }, [index]);
   function select(i: number, auto = false) {
+    centerPoint(map.current, i);
     change(i);
     tour(auto);
     history.replaceState(history.state, "", "#" + points[i].id);
   }
   useEffect(() => {
-    if (!run) return;
+    const el = map.current;
+    if (!run || !el) return;
+    const observer = typeof IntersectionObserver === "undefined"
+      ? null
+      : new IntersectionObserver(([entry]) => {
+          if (!entry.isIntersecting) tour(false);
+        });
+    observer?.observe(el);
     const timer = setTimeout(() => {
-      if (index === 4) tour(false);
+      const bounds = el.getBoundingClientRect();
+      if (document.hidden || bounds.bottom <= 0 || bounds.top >= innerHeight ||
+          index === points.length - 1) tour(false);
       else select(index + 1, true);
     }, 6400);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      observer?.disconnect();
+    };
   }, [index, run]);
   return (
     <main className="pp">
@@ -88,13 +106,19 @@ export default function Plant() {
           <button
             aria-pressed={run}
             onClick={() =>
-              run ? tour(false) : select(index === 4 ? 0 : index, true)
+              run ? tour(false) : select(index === points.length - 1 ? 0 : index, true)
             }
           >
             {run ? "Ⅱ　暂停导览" : "▶　自动导览"}
           </button>
         </div>
-        <div className="pp-window" ref={map}>
+        <div
+          className="pp-window"
+          ref={map}
+          onFocus={() => tour(false)}
+          onPointerDown={() => tour(false)}
+          onWheel={() => tour(false)}
+        >
           <div className="pp-stage">
             <Image
               priority
@@ -135,7 +159,12 @@ export default function Plant() {
             ))}
           </div>
         </div>
-        <nav aria-label="工序选择" className="pp-tabs ux-wrap">
+        <nav
+          aria-label="工序选择"
+          className="pp-tabs ux-wrap"
+          onFocus={() => tour(false)}
+          onPointerDown={() => tour(false)}
+        >
           {points.map((p, i) => (
             <button
               key={p.id}
@@ -151,6 +180,9 @@ export default function Plant() {
         <div className="pp-note ux-wrap">
           <p aria-live="polite">{point.caption}</p>
           <span>工艺示意　/　非实时数据</span>
+          <button type="button" onClick={() => select(index)}>
+            定位当前工序
+          </button>
         </div>
       </section>
       <section

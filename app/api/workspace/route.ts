@@ -1,5 +1,6 @@
+import { readWorkspaceBody } from "@/lib/security/workspace-body";
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
+import { db } from "@/lib/database/server";
 import { verifyWorkspaceKey } from "@/lib/workspace-auth";
 
 type CreatePayload =
@@ -65,26 +66,24 @@ export async function GET(req: Request) {
       rfqsResult,
       inquiriesResult,
     ] = await Promise.all([
-      supabaseAdmin
+      db()
         .from("projects")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabaseAdmin
+      db()
         .from("suppliers")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabaseAdmin
+      db()
         .from("rfqs")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(100),
-      supabaseAdmin
+      db()
         .from("inquiries")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(50),
+        .select("id", { head: true, count: "exact" }),
     ]);
 
     const firstError =
@@ -94,12 +93,10 @@ export async function GET(req: Request) {
       inquiriesResult.error;
 
     if (firstError) {
-      console.error("[workspace:get]", firstError);
       return NextResponse.json(
         {
           success: false,
           error: "Failed to load workspace data.",
-          detail: firstError.message,
         },
         { status: 500 }
       );
@@ -110,10 +107,9 @@ export async function GET(req: Request) {
       projects: projectsResult.data || [],
       suppliers: suppliersResult.data || [],
       rfqs: rfqsResult.data || [],
-      inquiries: inquiriesResult.data || [],
-    });
-  } catch (error) {
-    console.error("[workspace:get]", error);
+      inquiryCount: inquiriesResult.count,
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
     return NextResponse.json(
       { success: false, error: "Server error." },
       { status: 500 }
@@ -126,7 +122,9 @@ export async function POST(req: Request) {
   if (blocked) return blocked;
 
   try {
-    const payload = (await req.json()) as CreatePayload;
+    const input = await readWorkspaceBody(req);
+    if (!input.ok) return input.response;
+    const payload = input.body as CreatePayload;
 
     if (!payload?.entity || !payload?.data) {
       return NextResponse.json(
@@ -211,19 +209,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const { data: inserted, error } = await supabaseAdmin
+    const { data: inserted, error } = await db()
       .from(table)
       .insert(data)
       .select()
       .single();
 
     if (error) {
-      console.error("[workspace:post]", error);
       return NextResponse.json(
         {
           success: false,
           error: `Failed to create ${payload.entity}.`,
-          detail: error.message,
         },
         { status: 500 }
       );
@@ -234,8 +230,7 @@ export async function POST(req: Request) {
       entity: payload.entity,
       data: inserted,
     });
-  } catch (error) {
-    console.error("[workspace:post]", error);
+  } catch {
     return NextResponse.json(
       { success: false, error: "Server error." },
       { status: 500 }

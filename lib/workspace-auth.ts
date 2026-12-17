@@ -86,7 +86,11 @@ function parseCookie(req: Request, name: string): string | undefined {
     if (idx === -1) continue;
     const k = part.slice(0, idx).trim();
     if (k === name) {
-      return decodeURIComponent(part.slice(idx + 1).trim());
+      try {
+        return decodeURIComponent(part.slice(idx + 1).trim());
+      } catch {
+        return undefined;
+      }
     }
   }
   return undefined;
@@ -96,21 +100,8 @@ export function verifyWorkspaceKey(req: Request):
   | { ok: true }
   | { ok: false; status: number; error: string } {
   const adminKey = configuredKey();
-  if (!adminKey) {
-    return {
-      ok: false,
-      status: 503,
-      error: "Workspace admin key is not configured.",
-    };
-  }
-
-  if (!sessionSecret()) {
-    return {
-      ok: false,
-      status: 503,
-      error:
-        "WORKSPACE_SESSION_SECRET must be configured and distinct from BLUEWHALE_ADMIN_KEY.",
-    };
+  if (!adminKey || !sessionSecret()) {
+    return { ok: false, status: 503, error: "Workspace unavailable." };
   }
 
   const headerKey = req.headers.get("x-admin-key")?.trim();
