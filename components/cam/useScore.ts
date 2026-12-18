@@ -13,12 +13,12 @@ export function format(t:number) {
 
 // Per-track low frequency transients + RMS, sampled at 20 Hz from the masters.
 // No Web Audio permission or audio download is needed for the silent opening.
-export function useScore() {
+export function useScore(startIndex=0) {
   const stage=useRef<HTMLElement>(null);
   const audio=useRef<HTMLAudioElement>(null);
   const head=useRef(0);
   const [time,setTime]=useState(0);
-  const [index,setIndex]=useState(0);
+  const [index,setIndex]=useState(startIndex);
   const [playing,setPlaying]=useState(true);
   const [sound,setSound]=useState(false);
   const [failed,setFailed]=useState(false);
@@ -69,6 +69,13 @@ export function useScore() {
     setFailed(false); setPlaying(true);setSound(true);
     a.play().catch(e=>{if(e.name!=="AbortError"){setSound(false);setFailed(true);}});
   }
+  function startTrack(i:number) {
+    audio.current?.pause();
+    head.current=0;
+    setTime(0);
+    setIndex(i);
+    playAudio(i);
+  }
   function choose(i:number) {
     if(i===index)return;
     const a=audio.current;
@@ -94,5 +101,5 @@ export function useScore() {
   const phase=time*track.bpm/60;
   const beat=reduced ? 0 : parseInt(level[Math.floor(time*20)] || "0",16)/15;
   return {stage,audio,head,track,index,time,beat,phase,playing,active,sound,visible,failed,
-    duration,wave,choose,seek,pause,toggleSound,cover,reduced};
+    duration,wave,choose,seek,pause,toggleSound,cover,reduced,startTrack};
 }

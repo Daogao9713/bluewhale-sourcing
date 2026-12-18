@@ -1,11 +1,12 @@
-import Removal from "@/components/cam/Removal";
+import Genesis from "@/components/genesis/Genesis";
+import Surface from "@/components/genesis/Surface";
+import genesis from "@/components/genesis/genesis.module.css";
 import Culture from "@/components/xy12/Culture";
 import FieldLens from "@/components/xy11/FieldLens";
 import Link from "next/link";
 import Image from "next/image";
 import Header from "@/components/XingyueyangHeader";
 import Footer from "@/components/XingyueyangFooter";
-import Hero from "@/components/xy4/Hero";
 import Highlights from "@/components/xy4/Highlights";
 import Spectra from "@/components/xy4/Spectra";
 import FloatingAILauncher from "@/components/FloatingAILauncher";
@@ -14,11 +15,11 @@ import styles from "@/components/xy6/entry.module.css";
 
 export default function Home() {
   return (
-    <div className="ux-home">
+    <div className={"ux-home " + genesis.home}>
       <Header />
       <main>
-        <Hero />
-        <Removal />
+        <Genesis />
+        <Surface />
         <FieldLens />
         <section className={styles.entry} aria-labelledby="industries-title">
           <div className="ux-wrap">
