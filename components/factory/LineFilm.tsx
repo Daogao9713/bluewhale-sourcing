@@ -69,7 +69,7 @@ export default function LineFilm({children}: {children: React.ReactNode}) {
   const [ready,setReady]=useState(false);
   const isReady=useCallback(()=>setReady(true),[]);
   const [photo,setPhoto]=useState(false);
-  const {stage,audio,head,track,index,time,beat,phase,playing,active,sound,failed,
+  const {stage,audio,head,track,index,time,beat,phase,playing,active,sound,failed,reduced,visible,
     duration,wave,choose,seek,pause,toggleSound,cover}=useScore();
   const section=track.cues.reduce((n,t,j)=>time>=t?j:n,0);
   const view=mode??auto[section];
@@ -123,7 +123,7 @@ export default function LineFilm({children}: {children: React.ReactNode}) {
         </div>
       </div>
       <div className={styles.machine} aria-hidden={photo} inert={photo}>
-        {!ready&&<Projected mode={view} progress={progress}/>}
+        {!ready&&<Projected key={reset} beat={beat} reduced={reduced} mode={view} progress={progress}/>}
         <Mill mode={view} progress={progress} beat={beat} playing={active&&!photo}
           reset={reset} onReady={isReady}/>
       </div>
@@ -141,7 +141,7 @@ export default function LineFilm({children}: {children: React.ReactNode}) {
             </button>)}
             <button onClick={()=>{setMode(null);setReset(x=>x+1);}} title="复位视角并恢复自动切换" aria-label="复位视角并恢复自动切换"><Icon d="M4 9a8.5 8.5 0 1 1 0 6M4 3v6h6"/></button>
           </div>
-          <span>{ready?"拖动旋转":"投影视图"}　/　{mode?"手动":"自动"}</span>
+          <span>{ready?"拖动旋转":"水平拖动"}　/　{mode?"手动":"自动"}</span>
         </div>
         <div className={styles.telemetry}>
           <div><strong>{String(part).padStart(2,"0")} / 14</strong>　{phaseLabel(progress)}</div>
@@ -180,6 +180,9 @@ export default function LineFilm({children}: {children: React.ReactNode}) {
         <span>{format(Math.round(duration))}</span>
       </div>
     </div>
+    {sound&&playing&&!visible&&<button type="button" className={styles.mini} onClick={toggleSound}>
+      <Icon d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/>关闭音乐
+    </button>}
     <dialog ref={film} className="ux-dialog" aria-label="星玥阳品牌短片"
       onClose={()=>{video.current?.pause();cover(false);}} style={{background:"#101016",color:"white"}}>
       <div style={{padding:"54px 0 0"}}>
