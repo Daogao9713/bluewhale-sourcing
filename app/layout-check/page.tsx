@@ -1,0 +1,1 @@
+export default function LayoutCheck(){return <main style={{display:'flex',gap:8,background:"#111"}}>{[390,320,560].map(width=><iframe style={{width,height:880,flex:'none',background:'#fff'}} key={width} src="/" title={'mobile'+width} />)}</main>}
