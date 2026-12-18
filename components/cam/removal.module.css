@@ -1,0 +1,77 @@
+.stage {
+  --hot: #ff562d;
+  --rule: #c5bce02e;
+  --readout: "SFMono-Regular", "Liberation Mono", Consolas, monospace;
+  background: #110f19;
+  color: #faf5ec;
+  padding: clamp(56px,7vw,144px) 0;
+  scroll-margin-top: 90px;
+}
+.frame { width:min(89.6%,1580px); margin:auto }
+.intro,.legend,.foot,.block label { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.intro { align-items:flex-end; margin-bottom:clamp(26px,3vw,48px) }
+.eyebrow { font:12px/1.5 var(--readout); color:#ff8864; letter-spacing:.14em }
+.eyebrow i { display:inline-block; width:24px; height:2px; vertical-align:middle; background:var(--hot); margin-right:12px }
+.intro h2 { margin:15px 0 0; font:600 clamp(36px,4.4vw,86px)/1.15 var(--serif,serif); letter-spacing:.035em }
+.intro p { margin:0; font-size:clamp(14px,1.1vw,21px); line-height:1.85; color:#ccc8d6 }
+.console { display:grid; grid-template-columns:minmax(0,1fr) clamp(320px,27vw,445px); border:1px solid var(--rule) }
+.viewport {
+  display:flex; align-items:center; justify-content:center; position:relative;
+  background:radial-gradient(ellipse at 55% 46%,#3b324c,#16131f 63%,#0d0b14 94%);
+  overflow:hidden; min-width:0; padding:38px 0;
+}
+.viewport canvas { width:100%; height:auto; display:block; touch-action:pan-y; cursor:grab }
+.viewport canvas:active { cursor:grabbing }
+.viewport canvas:focus-visible { outline-offset:-4px }
+.legend,.foot {
+  position:absolute; left:3%; right:3%; font-size:12px;
+  color:#dfdae8; letter-spacing:.04em; line-height:1.5;
+}
+.legend { top:16px; pointer-events:none }
+.legend i,.legend b { display:inline-block; width:19px; margin-right:7px; vertical-align:middle }
+.legend i { border-top:2px solid var(--hot) }
+.legend b { border-top:1px dashed #fff }
+.foot { bottom:0; color:#c1bbcf }
+.foot button { min-height:44px; color:inherit }
+.stage button { cursor:pointer; border-radius:0; transition:color .15s,border-color .15s }
+.stage button:hover { color:#ff9674 }
+.panel { border-left:1px solid var(--rule); display:flex; flex-direction:column; justify-content:center; padding:clamp(22px,2.4vw,44px); gap:clamp(17px,2vw,31px) }
+.block label,.block h3 { margin:0; font-size:14px; font-weight:500; letter-spacing:.045em }
+.block output { font:15px/1 var(--readout); color:#ff8864 }
+.modes,.transport,.metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px }
+.modes,.transport { margin-top:13px }
+.modes button,.transport button {
+  display:flex; align-items:center; justify-content:center; gap:10px; min-height:52px;
+  font-size:14px; color:#d2ceda; border:1px solid #c5bce04a; background:transparent;
+}
+.modes button[aria-pressed=true] { color:#ff8b66; background:#ff562d0e; border-color:var(--hot) }
+.modes button:hover,.transport button:hover { border-color:var(--hot) }
+.block input {
+  display:block; appearance:none; width:100%; height:28px; margin:5px 0 -4px;
+  background:linear-gradient(#746d85,#746d85) 0 50%/100% 2px no-repeat; cursor:pointer;
+}
+.block input::-webkit-slider-thumb { appearance:none; width:9px; height:19px; background:var(--hot); border-radius:0 }
+.block input::-moz-range-thumb { width:9px; height:19px; background:var(--hot); border:0; border-radius:0 }
+.metrics { border-block:1px solid var(--rule); padding-block:18px; font-size:12px; color:#c1bbcf }
+.metrics strong { display:block; margin-top:6px; color:#fff8f1; font:400 clamp(24px,2.1vw,40px)/1.1 var(--readout); letter-spacing:-.055em }
+.transport { grid-template-columns:1.8fr 1fr }
+.transport button:first-child { background:var(--hot); border-color:var(--hot); color:#170f11; font-weight:650 }
+.transport button:first-child:hover { background:#ff805d }
+.panel small { color:#aba5b8; font-size:12px; line-height:1.65 }
+@media(max-width:950px) {
+  .console { grid-template-columns:1fr }
+  .panel { border-left:0; border-top:1px solid var(--rule); display:grid; grid-template-columns:1fr 1fr; gap:24px }
+  .panel small { grid-column:1/-1 }
+  .intro { flex-direction:column; align-items:flex-start }
+  .viewport { padding:34px 0 }
+}
+@media(max-width:640px) {
+  .frame { width:92% }
+  .panel { display:flex; gap:16px; padding:20px }
+  .legend,.foot { font-size:10px; gap:4px; letter-spacing:0 }
+  .legend { top:10px }
+  .legend i,.legend b { width:11px; margin-right:4px }
+  .viewport { padding:28px 0 38px }
+  .modes button,.transport button { min-height:44px }
+  .metrics { padding-block:12px }
+}

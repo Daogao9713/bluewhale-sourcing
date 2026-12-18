@@ -1,3 +1,4 @@
+import Removal from "@/components/cam/Removal";
 import Culture from "@/components/xy12/Culture";
 import FieldLens from "@/components/xy11/FieldLens";
 import Link from "next/link";
@@ -17,6 +18,7 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
+        <Removal />
         <FieldLens />
         <section className={styles.entry} aria-labelledby="industries-title">
           <div className="ux-wrap">

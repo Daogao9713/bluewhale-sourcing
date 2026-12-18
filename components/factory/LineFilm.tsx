@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
+import Image from "next/image";
+import { memo, useCallback, useRef, useState, type CSSProperties } from "react";
+import { useScore, format, tracks } from "../cam/useScore";
+import { bladeCount, cutFraction, toolPosition } from "../cam/trajectory";
+import Projected from "../cam/Projected";
 import styles from "./concert.module.css";
 
-const beat = 60 / 92;
-const duration = 121.81;
+const Mill = dynamic(() => import("../cam/Mill"),{ssr:false});
+const modes = [["path","刀路"],["solid","实体"],["wire","线框"]] as const;
+type Mode = typeof modes[number][0];
+const auto:Mode[]=["path","solid","wire","path","solid","path","wire"];
 const photos = [
   "/environments/cosmic/deep-space.webp",
   "/xy4/dawn.webp",
@@ -16,11 +23,6 @@ const photos = [
   "/photography/lubrication/nc700-oil-bearing.webp",
   "/xy5/plant.webp",
 ];
-const chapters = [
-  [0, "星启"], [16, "铸造"], [48, "天穹"], [80, "凝望"],
-  [96, "天工"], [128, "超越"], [160, "永恒"],
-] as const;
-// Cue positions in dotted quarter notes, independent of rendering frame rate.
 const score = [
   [0, 1, "以光为尺", "科学仪器与智能工业在线监测系统"],
   [8, 0, "洞见万物", "从遥远星光，到眼前的一束光。"],
@@ -38,173 +40,153 @@ const score = [
   [160, 3, "灯火之间", "从实验室，到工业现场。"],
   [172, 0, "星玥阳", "科学仪器  ·  工业在线监测"],
 ] as const;
-function clock(t: number) {
-  return [Math.floor(t / 60), Math.floor(t % 60)].map(n => String(n).padStart(2, "0")).join(":");
+const Wave=memo(function Wave({data}:{data:number[]}){
+  return <svg viewBox="0 0 656 104" preserveAspectRatio="none" aria-hidden>
+    {data.map((a,i)=><rect key={i} x={4*i} y={52-a*.45} width="2.4" height={Math.max(4,a*.9)}/>)}
+  </svg>;
+});
+function Icon({d}:{d:string}){
+  return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden><path d={d}/></svg>;
 }
-function cue(t: number) {
-  return score.reduce<number>((i, row, j) => row[0] * beat <= t ? j : i, 0);
+const bladeProfile=Array.from({length:841},(_,i)=>{
+  const u=i/840;
+  return (u*560).toFixed(2)+","+(60-toolPosition(u)[2]*.86).toFixed(2);
+}).join(" ");
+const Meter=memo(function Meter(){
+  return <svg viewBox="0 0 560 54" preserveAspectRatio="none" aria-hidden>
+    <polyline points={bladeProfile} fill="none" vectorEffect="non-scaling-stroke" stroke="currentColor" strokeWidth="1.3"/>
+  </svg>;
+});
+function phaseLabel(i:number) {
+  const turn=i*bladeCount%1;
+  return turn<cutFraction?"沿刃走刀":turn<.82?"抬刀":turn<.94?"换位":"进刀";
 }
-
 export default function LineFilm({children}: {children: React.ReactNode}) {
-  const film = useRef<HTMLDialogElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const stage = useRef<HTMLElement>(null);
-  const audio = useRef<HTMLAudioElement>(null);
-  const position = useRef(0);
-  const [time, setTime] = useState(0);
-  const [running, setRunning] = useState(true);
-  const [sound, setSound] = useState(false);
-  const [error, setError] = useState(false);
-  const [watching, setWatching] = useState(false);
-  const [visible, setVisible] = useState(true);
-  const [reduced, setReduced] = useState(false);
-  const index = cue(time);
-  const still = running ? null : time;
-  const [, photo, title, caption] = score[index];
-
-  useEffect(() => {
-    const track = audio.current;
-    const movie = video.current;
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    function motion() {
-      setReduced(media.matches);
-      if (media.matches) setRunning(false);
-    }
-    motion();
-    media.addEventListener("change", motion);
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    if (stage.current) observer.observe(stage.current);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener("change", motion);
-      track?.pause();
-      movie?.pause();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!visible || !running || watching) return;
-    const picture = new Image();
-    picture.src = photos[score[(index + 1) % score.length][1]];
-  }, [index, running, visible, watching]);
-
-  // A silent timeline runs until a gesture starts audio. Once enabled the
-  // audio clock drives every visual cue, including buffering and seeking.
-  useEffect(() => {
-    const el = stage.current;
-    const track = audio.current;
-    if (!el || !track || !visible || watching) return;
-    let frame = 0, last = performance.now(), tick = -1, previous = -1;
-    function draw(now: number) {
-      if (!el || !track) return;
-      if (running) frame = requestAnimationFrame(draw);
-      if (tick !== -1 && now - last < (reduced ? 180 : 33)) return;
-      if (running) {
-        if (!sound) position.current = (position.current + Math.min(.2, (now - last) / 1000)) % duration;
-        else if (track.readyState >= 1) position.current = track.currentTime;
-      }
-      last = now;
-      const t = still ?? position.current;
-      const k = cue(t);
-      if (k !== previous || tick !== Math.floor(t * 5)) {
-        previous = k;
-        tick = Math.floor(t * 5);
-        setTime(t);
-      }
-      if (reduced) return;
-      const beats = t / beat;
-      const progress = (beats - score[k][0]) / ((score[k+1]?.[0] ?? duration / beat) - score[k][0]);
-      el.style.setProperty("--zoom", String(1 + progress * .105));
-      el.style.setProperty("--turn", beats * 3 + "deg");
-      el.style.setProperty("--hit", String(Math.exp(-5 * (beats % 1))));
-      el.style.setProperty("--sweep", (progress * 62 + 38) + "%");
-    }
-    draw(last);
-    return () => cancelAnimationFrame(frame);
-  }, [visible, running, sound, watching, reduced, still]);
-
-  function seek(t: number) {
-    position.current = t;
-    setTime(t);
-    if (audio.current && audio.current.readyState >= 1) audio.current.currentTime = t;
-  }
-  function startSound() {
-    const track = audio.current;
-    if (!track) return;
-    setError(false);
-    setSound(true);
-    setRunning(true);
-    if (track.error) track.load();
-    if (track.readyState >= 1) track.currentTime = position.current;
-    track.play().catch(e => {
-      if (e.name !== "AbortError") { setSound(false); setError(true); }
-    });
-  }
-  function toggleRun() {
-    if (running) audio.current?.pause();
-    else if (sound) startSound();
-    setRunning(!running);
-  }
-
-  return (
-    <section ref={stage} className={styles.stage} aria-label="星玥阳 · 星与天工">
-      <audio ref={audio} preload="none" loop src="/audio/stars-forge.mp3"
-        onLoadedMetadata={e => { e.currentTarget.currentTime = position.current; }}
-        onError={() => { setError(true); setSound(false); }} />
-      <div className={styles.photo} key={index} style={{backgroundImage: 'url(' + photos[photo] + ')'}} />
-      <div className={styles.shade} />
-      <div className={styles.orbit} aria-hidden="true"><i /><i /><i /></div>
-      <div className={styles.ray} />
+  const film=useRef<HTMLDialogElement>(null);
+  const video=useRef<HTMLVideoElement>(null);
+  const [mode,setMode]=useState<Mode|null>(null);
+  const [reset,setReset]=useState(0);
+  const [ready,setReady]=useState(false);
+  const isReady=useCallback(()=>setReady(true),[]);
+  const [photo,setPhoto]=useState(false);
+  const {stage,audio,head,track,index,time,beat,phase,playing,active,sound,failed,
+    duration,wave,choose,seek,pause,toggleSound,cover}=useScore();
+  const section=track.cues.reduce((n,t,j)=>time>=t?j:n,0);
+  const view=mode??auto[section];
+  const progress=time/duration;
+  const part=Math.min(14,Math.floor(progress*14)+1);
+  const position=toolPosition(progress);
+  const scene=score.reduce((n,row,i)=>progress*186.74>=row[0]?i:n,0);
+  const [,art,title,caption]=score[scene];
+  const timeLabel=format(time);
+  const vars={"--beat":beat,"--spin":phase*1.7+"deg","--fraction":progress*100+"%",
+    "--zoom":1+.06*(time%10)/10,"--phase":(phase%8)/8} as CSSProperties;
+  return <section className={styles.stage} id="cam" aria-label="星玥阳 CAM 研发实验室"
+    data-photo={photo} data-track={index} style={vars} ref={stage}>
+    <audio ref={audio} preload="none" loop onLoadedMetadata={e=>{e.currentTarget.currentTime=head.current;}}/>
+    <div className={styles.paper}>
+      <div className={styles.ink} aria-hidden/>
+      <div className={styles.grid} aria-hidden/>
+      <div className={styles.moon} aria-hidden/>
+      <div className={styles.pen} aria-hidden>
+        <svg viewBox="0 0 1000 1000" fill="none">
+          <circle cx="500" cy="500" r="470" strokeDasharray="1 12" strokeWidth="6"/>
+          <circle cx="500" cy="500" r="450" strokeWidth=".75"/>
+          <path d="M30 500H970M500 30V970" strokeDasharray="7 8"/>
+          <path d="M51 500A449 449 0 0 1 500 51" stroke="#ff4f20" strokeWidth="3"/>
+          <circle cx="500" cy="51" r="8" fill="#ff4f20" stroke="none"/>
+        </svg>
+      </div>
+      {photo&&<div className={styles.photo} key={scene} style={{backgroundImage:'url('+photos[art]+')'}}/>}
       <div className={styles.copy}>
-        <small>星 玥 阳　 /　 XINGYUEYANG</small>
-        <div key={title} className={styles.text}>
+        <div className={styles.kicker}><i/>{photo?"工业影像":"CAM 研发实验室"} <span>/</span> {photo?"FIELD NOTES":"CAM LAB"}</div>
+        {photo ? <div key={title} className={styles.slide}>
           <h1>{title}</h1>
           <p>{caption}</p>
-        </div>
+        </div> : <>
+          <h1 className={styles.title}><Image src="/cam/title.webp" alt="以数为刃" unoptimized width={1350} height={446} loading="eager" fetchPriority="high"/><span aria-hidden>星<br/>玥</span></h1>
+          <h2>离心叶轮 · 曲面刀路推演</h2>
+          <p>沿十四片叶刃，追踪刀尖的每一次进退。</p>
+        </>}
         <div className={styles.actions}>
-          <button type="button" className={styles.launch} aria-pressed={sound}
-            onClick={() => {
-              if (!sound) startSound();
-              else { audio.current?.pause(); setSound(false); }
-            }}>
-            <span aria-hidden>♫</span>{error ? "重试音乐" : sound ? "关闭音乐" : "开启音乐"} · 星与天工
-          </button>
-          <Link href="/products" prefetch={false}>探索产品 ↗</Link>
-          <button type="button" aria-haspopup="dialog" onClick={() => {
-            audio.current?.pause();
-            setWatching(true);
+          {photo ? <Link href="/products" prefetch={false}>探索产品 <span>↗</span></Link> :
+            <a href="#cam-removal">进入切削仿真 <Icon d="M12 2v19M4 13l8 8 8-8"/></a>}
+          <button type="button" aria-haspopup="dialog" onClick={()=>{
+            cover(true);
             film.current?.showModal();
-            if (video.current) {
-              video.current.currentTime = 0;
-              video.current.play().catch(() => {});
-            }
-          }}>▶ 品牌短片 · 30 秒</button>
+            if(video.current){ video.current.currentTime=0; video.current.play().catch(()=>{}); }
+          }}><Icon d="M6 3l14 9L6 21Z"/> 品牌短片 <small>00:30</small></button>
+        </div>
+        <div className={styles.extras}>
+          <button onClick={()=>setPhoto(!photo)}>{photo?"← 返回 CAM":"工业影像 ↗"}</button>
           {children}
         </div>
       </div>
-      <div className={styles.deck}>
-        <nav aria-label="乐章">
-          {chapters.map(([at, name], j) => (
-            <button key={name} aria-current={time >= at * beat && time < (chapters[j+1]?.[0] ?? Infinity) * beat ? "step" : undefined}
-              onClick={() => seek(at * beat)}>{name}</button>
-          ))}
-        </nav>
-        <div className={styles.controls}>
-          <button onClick={toggleRun}>{running ? "Ⅱ 暂停" : "▶ 继续"}</button>
-          <span>{clock(time)}</span>
-          <input type="range" aria-label="序曲播放进度" min="0" max={duration} step=".1" value={time}
-            aria-valuetext={clock(time)} onChange={e => seek(Number(e.target.value))} />
-          <span>02:02</span>
-        </div>
+      <div className={styles.machine} aria-hidden={photo} inert={photo}>
+        {!ready&&<Projected mode={view} progress={progress}/>}
+        <Mill mode={view} progress={progress} beat={beat} playing={active&&!photo}
+          reset={reset} onReady={isReady}/>
       </div>
-      <dialog ref={film} className="ux-dialog" aria-label="星玥阳品牌短片"
-        onClose={() => { video.current?.pause(); setWatching(false); if (sound && running) startSound(); }} style={{background:"#101016",color:"white"}}>
-        <div style={{padding:"54px 0 0"}}>
-          <button className="ux-close" aria-label="关闭影片" onClick={() => film.current?.close()}>×</button>
-          <video playsInline controls preload="none" style={{width:"100%",maxHeight:"76dvh"}}
-            ref={video} src="/xy4/stars-forge.mp4" aria-label="星与天工，星玥阳工业在线监测品牌片。配乐与画面文字，无旁白。" />
+      {!photo&&<>
+        <div className={styles.tags}>
+          <b>IMPELLER　/　01</b>
+          <span>Ø120 × 56 mm</span>
+          <span>7 + 7　叶片</span>
         </div>
-      </dialog>
-    </section>
-  );
+        <div className={styles.console}>
+          <div className={styles.modes} role="group" aria-label="叶轮视图">
+            {modes.map(([id,label],i)=><button key={id} aria-pressed={view===id}
+              onClick={()=>setMode(id)}>
+              <Icon d={["M3 4h18v4H3v4h18v4H3v4h18","M12 2L3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10","M12 2L3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10M12 2v10L3 17m9-5 9 5"][i]}/>{label}
+            </button>)}
+            <button onClick={()=>{setMode(null);setReset(x=>x+1);}} title="复位视角并恢复自动切换" aria-label="复位视角并恢复自动切换"><Icon d="M4 9a8.5 8.5 0 1 1 0 6M4 3v6h6"/></button>
+          </div>
+          <span>{ready?"拖动旋转":"投影视图"}　/　{mode?"手动":"自动"}</span>
+        </div>
+        <div className={styles.telemetry}>
+          <div><strong>{String(part).padStart(2,"0")} / 14</strong>　{phaseLabel(progress)}</div>
+          <div className={styles.profile}><Meter/><i/></div>
+          <div className={styles.xyz}>{position.map((p,i)=><span key={i}>{"XYZ"[i]} {p.toFixed(2)}</span>)} mm</div>
+        </div>
+      </>}
+      {photo&&<div className={styles.chapters}>{["星启","铸造","天穹","凝望","天工","超越","永恒"].map((name,i)=>
+        <button key={name} onClick={()=>seek(track.cues[i])} aria-current={section===i?"step":undefined}>{name}</button>)}</div>}
+    </div>
+    <div className={styles.score}>
+      <button className={styles.sound} aria-pressed={sound} onClick={toggleSound}>
+        <Icon d={"M3 9h4l5-5v16l-5-5H3Z"+(sound?"M16 8q4 4 0 8m3-11q7 7 0 14":"M16 9l6 6m0-6-6 6")}/>
+        {failed?"重试音乐":sound?"关闭音乐":"开启音乐"}
+      </button>
+      <div className={styles.song}>
+        <small>0{index+1} / 03　·　{track.bpm} BPM</small>
+        <label>{track.title} <span>⌄</span>
+          <select aria-label="选择配乐" value={index} onChange={e=>choose(Number(e.target.value))}>
+            {tracks.map((t,i)=><option key={t.file} value={i}>{t.title}{i===0?"（伴奏）":""}</option>)}
+          </select>
+        </label>
+      </div>
+      <div className={styles.buttons}>
+        <button aria-label="上一曲" onClick={()=>choose((index+2)%3)}><Icon d="M4 4v16m15-16L7 12l12 8Z"/></button>
+        <button onClick={pause} aria-label={playing?"暂停演示":"继续演示"}><Icon d={playing?"M7 3v18M17 3v18":"M6 3l14 9L6 21Z"}/></button>
+        <button aria-label="下一曲" onClick={()=>choose((index+1)%3)}><Icon d="M20 4v16M5 4l12 8-12 8Z"/></button>
+      </div>
+      <div className={styles.scrub}>
+        <span>{timeLabel}</span>
+        <div className={styles.wave}>
+          <Wave data={wave}/><Wave data={wave}/><i/>
+          <input type="range" min={0} max={duration} step=".01" aria-label="配乐与刀路进度" aria-valuetext={timeLabel}
+            value={time} onChange={e=>seek(e.currentTarget.valueAsNumber)}/>
+        </div>
+        <span>{format(Math.round(duration))}</span>
+      </div>
+    </div>
+    <dialog ref={film} className="ux-dialog" aria-label="星玥阳品牌短片"
+      onClose={()=>{video.current?.pause();cover(false);}} style={{background:"#101016",color:"white"}}>
+      <div style={{padding:"54px 0 0"}}>
+        <button className="ux-close" aria-label="关闭影片" onClick={()=>film.current?.close()}>×</button>
+        <video playsInline controls preload="none" style={{width:"100%",maxHeight:"76dvh"}}
+          ref={video} src="/xy4/stars-forge.mp4" aria-label="星与天工，星玥阳工业在线监测品牌片。配乐与画面文字，无旁白。"/>
+      </div>
+    </dialog>
+  </section>;
 }
