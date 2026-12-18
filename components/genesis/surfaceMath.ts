@@ -122,7 +122,7 @@ export function mill(target: Float32Array, direction: Direction, step: number, r
 type Snapshot = ReturnType<ReturnType<typeof mill>["move"]>;
 export const W = 1320, T = 820;
 export const defaultView = { angle: -.16, tilt: .82, zoom: 1, panX: 0, panY: 0 };
-export function camera({ angle, tilt, zoom, panX, panY }: typeof defaultView) {
+export function camera({ angle, tilt, zoom, panX, panY }: typeof defaultView, divisor = 1) {
   const c = Math.cos(angle), s = Math.sin(angle);
   const width = Math.abs(c) * X + Math.abs(s) * Y;
   const depth = Math.abs(c) * Y + Math.abs(s) * X;
@@ -133,7 +133,8 @@ export function camera({ angle, tilt, zoom, panX, panY }: typeof defaultView) {
     const u = x - X * .5, v = y - Y * .5;
     return [cx + (u * c - v * s) * scale, cy + ((u * s + v * c) * tilt - z * rise) * scale] as const;
   }
-  return { c, s, scale, tilt, rise, cx, cy, project };
+  return { c, s, scale: scale / divisor, tilt, rise, cx: cx / divisor, cy: cy / divisor,
+    width: W / divisor, height: T / divisor, divisor, project };
 }
 type View = ReturnType<typeof camera>;
 
@@ -145,13 +146,13 @@ const lut = Array.from({length: 201}, (_,i) => {
 
 // Orthographic column rasterization: march from the nearest wall to the
 // farthest. Each new sample paints only the silhouette still visible above it.
-export function raster(data: Uint8ClampedArray, state: Snapshot, display: Display, {c,s,scale,tilt,rise,cx,cy}: View) {
+export function raster(data: Uint8ClampedArray, state: Snapshot, display: Display, {c,s,scale,tilt,rise,cx,cy,width:W,height:T}: View) {
   data.fill(0);
   const { target, stock } = state;
   const z = display === "target" ? target : stock;
   const invS = 1 / (Math.abs(s) < .00001 ? .00001 : s);
   const invC = 1 / (Math.abs(c) < .00001 ? .00001 : c);
-  const stride = Math.min(.55, 1 / (scale * tilt));
+  const stride = Math.min(W < 1000 ? .97 : .55, 1 / (scale * tilt));
   for (let px = 0; px < W; px++) {
     const u = (px - cx) / scale;
     const x1 = (-X * .5 - u * c) * invS, x2 = (X * .5 - u * c) * invS;
@@ -264,11 +265,17 @@ function cutter(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, 
 
 export function draw(ctx: CanvasRenderingContext2D, buffer: ImageData, state: Snapshot,
   display: Display, view: View) {
-  const {project,scale} = view;
+  const {project,scale,divisor} = view;
   const {route,current,tips} = state;
   raster(buffer.data,state,display,view);
+  if (ctx.canvas.width !== buffer.width) {
+    ctx.canvas.width=buffer.width;
+    ctx.canvas.height=buffer.height;
+  }
   ctx.putImageData(buffer,0,0);
   if (current < route.length && display !== "target") {
+    ctx.save();
+    ctx.scale(1 / divisor, 1 / divisor);
     const index = Math.max(0,current-1);
     const p = route[index];
     const [x,y] = project(p % cols, (p / cols) | 0, current ? tips[index] : H+6);
@@ -280,6 +287,7 @@ export function draw(ctx: CanvasRenderingContext2D, buffer: ImageData, state: Sn
     ctx.strokeStyle = "#ff6839";
     ctx.lineWidth = 3;
     ctx.stroke();
-    cutter(ctx,x,y,state.radius * scale,current * .025);
+    cutter(ctx,x,y,state.radius * scale * divisor,current * .025);
+    ctx.restore();
   }
 }

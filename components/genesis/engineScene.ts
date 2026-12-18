@@ -62,7 +62,7 @@ function vector(color:number,length:number){
   const stem=new T.Mesh(new T.CylinderGeometry(.47,.47,length-5,8),m);
   cap.position.y=length-2.5;stem.position.y=(length-5)*.5;
   obj.add(cap,stem);
-  // Indicators use a small offset to stay legible against the spindle.
+  // Draw these vectors over the tool holder, to keep the spindle axis visible.
   m.depthTest=false;m.depthWrite=false;
   m.transparent=true;m.opacity=.97;
   obj.children.forEach(c=>c.renderOrder=8);
@@ -95,39 +95,70 @@ function coordinateSystem(){
   return {axes,circles,update};
 }
 
-// Cutter location curves, sampled from the same solver as the numerical readout.
+// Keep swept contact lines separate from the rapid air moves. Showing every
+// rapid at once would obscure the cutting zone behind a cage of lines.
 function paths(){
   const root=new T.Group();
-  const samples=14*144;
-  const stock=()=>Array.from({length:samples+1},()=>new V());
-  const next=line(stock(),0xffc47c,.62), past=line(stock(),0xff501d);
-  root.add(next,past);
-  const short=line(Array.from({length:21},()=>new V()),0xfff4ab);
-  root.add(short);
+  const blades=14, steps=144, cutting=96;
+  const segments=blades*cutting;
+  function stroke(color:number, opacity:number) {
+    const g=new T.BufferGeometry();
+    g.setAttribute("position",new T.BufferAttribute(new Float32Array(segments*6),3));
+    const path=new T.LineSegments(g,new T.LineBasicMaterial({
+      color,opacity,transparent:opacity<1,toneMapped:false,depthWrite:false,
+    }));
+    root.add(path);
+    return path;
+  }
+  const next=stroke(0xff9a4d,.95),past=stroke(0xff4817,1),hot=stroke(0xffeca0,1);
+  const bridge=new T.Line(new T.BufferGeometry(),new T.LineDashedMaterial({
+    color:0xffbe7d,opacity:.93,transparent:true,toneMapped:false,dashSize:1.2,gapSize:.8,
+  }));
+  root.add(bridge);
   let plan:Plan|undefined;
+  let current=-1;
   function update(frame:Frame){
     if(plan!==frame.plan){
       plan=frame.plan;
-      for(let i=0;i<=samples;i++){
-        const tip=point(plan.sample(i/samples).tip);
-        for(const path of [next,past]){
-          path.geometry.getAttribute("position").setXYZ(i,tip.x,tip.y,tip.z);
-        }
+      current=-1;
+      let n=0;
+      const points=next.geometry.getAttribute("position");
+      for(let b=0;b<blades;b++)for(let j=0;j<=cutting;j++){
+        const sample=plan.sample((b*steps+j)/(blades*steps));
+        const v=point(sample.contact).addScaledVector(point(sample.normal),.18);
+        if(j!==0)points.setXYZ(n++,v.x,v.y,v.z);
+        if(j!==cutting)points.setXYZ(n++,v.x,v.y,v.z);
       }
-      for(const path of [next,past]){
+      for(const path of [next,past,hot]){
+        path.geometry.setAttribute("position",points);
         path.geometry.getAttribute("position").needsUpdate=true;
         path.geometry.computeBoundingSphere();
       }
     }
-    const index=Math.floor(frame.progress*samples);
-    const begin=Math.max(0,index-20);
-    past.geometry.setDrawRange(0,begin+1);
-    next.geometry.setDrawRange(index,samples+1-index);
-    const attr=short.geometry.getAttribute("position");
-    const pts=past.geometry.getAttribute("position");
-    for(let i=begin;i<=index;i++)attr.setXYZ(i-begin,pts.getX(i),pts.getY(i),pts.getZ(i));
-    attr.needsUpdate=true;short.frustumCulled=false;
-    short.geometry.setDrawRange(0,index-begin+1);
+    const blade=frame.pose.blade;
+    const cursor=Math.min(segments,blade*cutting+Math.min(cutting,Math.round((frame.progress*blades-blade)*steps)));
+    const start=Math.max(cursor-15,blade*cutting);
+    past.geometry.setDrawRange(0,start*2);
+    next.geometry.setDrawRange(cursor*2,(segments-cursor)*2);
+    hot.geometry.setDrawRange(start*2,(cursor-start)*2);
+    if(blade!==current){
+      current=blade;
+      const pts=Array.from({length:steps-cutting+1},(_,j)=>
+        point(frame.plan.sample((blade*steps+cutting+j)/(blades*steps)).tip));
+      bridge.geometry.setFromPoints(pts);
+      bridge.geometry.computeBoundingSphere();
+      if(!bridge.geometry.getAttribute("lineDistance"))bridge.computeLineDistances();
+      else {
+        const distances=bridge.geometry.getAttribute("lineDistance");
+        let length=0;
+        for(let j=1;j<pts.length;j++){
+          length+=pts[j].distanceTo(pts[j-1]);
+          distances.setX(j,length);
+        }
+        distances.needsUpdate=true;
+      }
+    }
+    bridge.visible=frame.pose.phase!=="cut" || frame.mode==="cam";
   }
   return {root,update};
 }
@@ -143,6 +174,7 @@ export function createScene(machine:T.Group,work:T.Group) {
   const base=find(machine,"BASE"),shell=find(machine,"SHELL");
   const A=find(machine,"A"),C=find(machine,"C");
   const X=find(machine,"X"),Y=find(machine,"Y"),Z=find(machine,"Z"),spin=find(machine,"SPIN");
+  const carriage=[...X.children.filter(child=>child!==Y),...Y.children.filter(child=>child!==Z)];
   const cutting=bit(),trace=paths(),coords=coordinateSystem();
   const holder=new T.Group();
   holder.add(work,trace.root,coords.axes);
@@ -168,15 +200,16 @@ export function createScene(machine:T.Group,work:T.Group) {
     const cam=mode==="cam",axes=mode==="axes",detail=cam||axes;
     A.rotation.x=pose.a*toRad; C.rotation.y=pose.c*toRad;
     A.position.y=explode*60;
-    C.position.y=explode*52;
-    holder.position.y=explode*57;
-    X.position.set(pose.tcp[0],explode*210,0);
-    Y.position.set(0,0,-pose.tcp[1]);
-    Z.position.set(0,pose.tcp[2]+explode*100,0);
+    C.position.y=explode*79;
+    holder.position.y=explode*94;
+    X.position.set(pose.tcp[0]+explode*140,explode*212,0);
+    Y.position.set(0,0,-pose.tcp[1]+explode*90);
+    Z.position.set(0,pose.tcp[2]+explode*112,0);
     spin.rotation.y=frame.spin;
     cutting.set(diameter);
-    shell.position.set(-118*explode,0,-158*explode);
+    shell.position.set(-603*explode,0,130*explode);
     base.visible=shell.visible=!detail;
+    for(const rail of carriage)rail.visible=!detail;
     for(const c of covers)c.mesh.material=mode==="xray"?c.inner:c.outer;
     coords.axes.visible=coords.circles.visible=axes;
     if(axes)coords.update(frame);
@@ -190,12 +223,12 @@ export function createScene(machine:T.Group,work:T.Group) {
     const pivot=cam?24:axes?24:far?50:23;
     const horizontal=cam?154:axes?238:far?664:395;
     const zoom=Math.max(.2,frame.zoom);
-    const width=horizontal/zoom+explode*650;
+    const width=horizontal/zoom+explode*245;
     const tilt=(cam?.51:axes?.52:far?.29:.36)+frame.pitch;
     const azimuth=(cam?.81:axes?.69:far?-.32:.52)+frame.yaw;
     const field=36*toRad;
     const distance=width/(2*Math.tan(field/2))/Math.min(Math.max(.3,aspect),1.35);
-    target.set(cam?22+pose.tcp[0]*.32:detail?10:0,
+    target.set(cam?22+pose.tcp[0]*.32:detail?10:-115*explode,
       (cam?17+pose.tcp[2]*.4:pivot)+explode*111+Math.max(0,1-zoom)*48,
       cam?-pose.tcp[1]*.35:0);
     view.set(Math.sin(azimuth)*Math.cos(tilt),Math.sin(tilt),Math.cos(azimuth)*Math.cos(tilt));

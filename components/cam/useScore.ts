@@ -69,10 +69,10 @@ export function useScore(startIndex=0) {
     setFailed(false); setPlaying(true);setSound(true);
     a.play().catch(e=>{if(e.name!=="AbortError"){setSound(false);setFailed(true);}});
   }
-  function startTrack(i:number) {
+  function startTrack(i:number,offset=0) {
     audio.current?.pause();
-    head.current=0;
-    setTime(0);
+    head.current=offset;
+    setTime(offset);
     setIndex(i);
     playAudio(i);
   }

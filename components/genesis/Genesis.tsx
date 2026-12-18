@@ -3,7 +3,7 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { tracks, useScore, format } from "../cam/useScore";
-import Studio from "./Studio";
+import Studio, {filmCue} from "./Studio";
 import s from "./genesis.module.css";
 
 const Wave = memo(function Wave({wave}:{wave:number[]}) {
@@ -77,7 +77,7 @@ export default function Genesis(){
   },[]);
   function startFilm(){
     document.getElementById("five")?.scrollIntoView({behavior:"instant",block:"start"});
-    startTrack(1);
+    startTrack(1,filmCue);
     setCinema(true);
     setFilm(id=>id+1);
   }

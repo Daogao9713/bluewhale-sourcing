@@ -20,6 +20,7 @@ type Props={
 };
 
 // 64 quarter notes of 铸律. The operator can interrupt a shot at any point.
+export const filmCue=72;
 function shot(sec:number) {
   const progress=clamp((sec-6)/26,0,1);
   const explode=1-smooth((sec-1)/5);
@@ -121,11 +122,11 @@ export default function Studio({beat,reduced,cinema,film,audio,withSound,exit,st
       last=now;
       if(cinema){
         elapsed+=dt;
-        const sec=sound&&withSound&&!sound.paused&&sound.readyState>=2?sound.currentTime:elapsed;
+        const sec=sound&&withSound&&!sound.paused&&sound.readyState>=2&&sound.currentTime>=filmCue?Math.min(32,sound.currentTime-filmCue):elapsed;
         elapsed=sec;timer.current.time=sec;
         setSeconds(sec);
         if(sec>=32){
-          setManual(false);setTick(1);setMode("real");setApart(0);setView({...home,zoom:.37});
+          setSeconds(0);setManual(false);setTick(1);setMode("real");setApart(0);setView({...home,zoom:.37});
           leave.current();
           cancelAnimationFrame(frame);
         }
@@ -276,7 +277,7 @@ export default function Studio({beat,reduced,cinema,film,audio,withSound,exit,st
           </div>
         </div>
       </div>
-      <p className={css.note}>几何演示　/　按机床坐标下刀尖轨迹采样求长。间隙为刀杆、刀柄与邻近曲面的抽样估计，排除刀尖起始 10 mm 的切削段，未涵盖整机碰撞、控制器误差与机床刚度。结果不代表实测精度，不能用作上机程序。</p>
+      <p className={css.note}>几何演示　/　按解析曲面规划，显示网格有离散误差。行程按机床坐标下的刀尖轨迹采样求长。间隙为刀杆、刀柄与邻近曲面的抽样估计，排除刀尖起始 10 mm 的切削段，未涵盖整机碰撞、控制器误差与机床刚度。结果不代表实测精度，不能用作上机程序。</p>
     </div>
   </section>;
 }

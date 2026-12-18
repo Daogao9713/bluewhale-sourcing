@@ -22,6 +22,7 @@ export default function Surface() {
   const [zoom,setZoom] = useState(1);
   const [stats,setStats] = useState({ progress: 1, mean:0, peak:0, ready:false });
   const progress = useRef(1);
+  const cache = useRef<{key:string;work: ReturnType<typeof mill>} | null>(null);
   const view = useRef({...defaultView});
   const drag = useRef<{x:number;y:number;id:number;start:typeof defaultView}|null>(null);
   const refresh = useRef<() => void>(()=>{});
@@ -50,7 +51,8 @@ export default function Surface() {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx || (piece==="dragon" && !dragon)) return;
     const buffer = ctx.createImageData(W,T);
-    let work: ReturnType<typeof mill> | undefined;
+    const preview = ctx.createImageData(W/2,T/2);
+    const key=[piece,path,step,radius].join("/");
     let visible = false, last = 0, frame = 0;
     const schedule = () => {
       if (visible && !frame) frame=requestAnimationFrame(render);
@@ -58,11 +60,12 @@ export default function Surface() {
     function render(now:number) {
       frame=0;
       if (!visible || !ctx) return;
-      work ??= mill(shape(piece,dragon),path,step,radius,piece);
+      if(cache.current?.key!==key)cache.current={key,work:mill(shape(piece,dragon),path,step,radius,piece)};
       if (playing && last) progress.current=Math.min(1,progress.current+Math.min(150,now-last)/18000);
       last=now;
-      const state=work.move(progress.current);
-      draw(ctx,buffer,state,display,camera(view.current));
+      const state=cache.current.work.move(progress.current);
+      const moving=drag.current!==null || (playing && progress.current<1);
+      draw(ctx,moving?preview:buffer,state,display,camera(view.current,moving?2:1));
       setStats({ progress:progress.current, mean:state.mean, peak:state.peak, ready:true });
       if (progress.current>=1) setPlaying(false);
       else if (playing) schedule();
@@ -132,7 +135,7 @@ export default function Surface() {
                 drag.current={x:e.clientX,y:e.clientY,id:e.pointerId,start:{...view.current}};
                 e.currentTarget.setPointerCapture(e.pointerId);
               }}
-              onLostPointerCapture={()=>{drag.current=null;}}
+              onLostPointerCapture={()=>{drag.current=null;refresh.current();}}
               onPointerMove={e=>{
                 const d=drag.current;
                 if (!d || e.pointerId!==d.id) return;
@@ -157,7 +160,7 @@ export default function Surface() {
           </div>
         </div>
         <aside className={s.panel} aria-label="球刀参数">
-          <div className={s.title}>球头铣刀 <span>Ø {diameter} mm</span></div>
+          <div className={s.title}>球头铣刀 <span>2.5D　/　Z+</span></div>
           <div className={s.block}>
             <label htmlFor="ball-d">刀具直径 <output>{diameter} mm</output></label>
             <input id="ball-d" type="range" min="2" max="8" step="1" value={radius} aria-valuetext={diameter+" 毫米"}

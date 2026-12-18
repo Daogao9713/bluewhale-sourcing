@@ -75,14 +75,14 @@ function cutting(i:number,u:number,strategy:Strategy,tilt:number,radius:number):
 function impellerSamples(){
   const coords:number[]=[];
   for(let i=0;i<bladeCount;i++)for(let j=0;j<=32;j++){
-    const short=i%2===1,s=short?.31+.69*j/32:j/32;
+    const short=i%2===1,s=short ? .31+.69*j/32 : j/32;
     coords.push(...crown(i,j/32));
     for(let k=0;k<=7;k++){
       const v=k/7;
       const r=mix(11+47*s,31+27*s**1.4,v);
       const z=mix(8+41*(1-s)**3,16+33*(1-s)**1.8,v);
       const angle=i*pitch*rad+1.35*s+.5*s*(1-s)+v*(-.32*(1-s)**1.8+.05*s);
-      const w=(.69+.23*Math.sin(Math.PI*s)+.54*(1-v)**5)*(short?.88:1)/r;
+      const w=(.69+.23*Math.sin(Math.PI*s)+.54*(1-v)**5)*(short ? .88 : 1)/r;
       for(const dir of [-1,1])coords.push(r*Math.cos(angle+dir*w),r*Math.sin(angle+dir*w),z);
     }
   }
@@ -94,9 +94,22 @@ function impellerSamples(){
       coords.push(r*Math.cos(p),r*Math.sin(p),z);
     }
   }
-  return new Float32Array(coords);
+  // Static spatial buckets, shared by both strategies and all slider settings.
+  // Each bucket fits inside a sphere of radius 6 sqrt(3) mm.
+  const cells=new Map<number,number[]>();
+  for(let i=0;i<coords.length;i+=3){
+    const x=Math.floor(coords[i]/12),y=Math.floor(coords[i+1]/12),z=Math.floor(coords[i+2]/12);
+    const key=x+32*y+1024*z;
+    let cell=cells.get(key);
+    if(!cell){
+      cell=[x*12+6,y*12+6,z*12+6];
+      cells.set(key,cell);
+    }
+    cell.push(coords[i],coords[i+1],coords[i+2]);
+  }
+  return Array.from(cells.values(),c=>new Float32Array(c));
 }
-let samples:Float32Array|undefined;
+let samples:Float32Array[]|undefined;
 
 // Signed distance in the radial/axial cross-section of a finite cylinder.
 function cylinder(r:number,h:number,lo:number,hi:number,outer:number){
@@ -104,19 +117,26 @@ function cylinder(r:number,h:number,lo:number,hi:number,outer:number){
   return x>0 && y>0 ? Math.sqrt(x*x+y*y) : Math.max(x,y);
 }
 function gap(p:Pose,radius:number){
-  const cloud=samples??(samples=impellerSamples());
+  const cells=samples??(samples=impellerSamples());
   const [tx,ty,tz]=p.tip, [ax,ay,az]=p.axis;
   let min=Infinity;
-  for(let i=0;i<cloud.length;i+=3){
-    const x=cloud[i]-tx, y=cloud[i+1]-ty, z=cloud[i+2]-tz;
-    const h=x*ax+y*ay+z*az;
-    if(10-h>=min)continue;
-    const r=Math.sqrt(Math.max(0,x*x+y*y+z*z-h*h));
-    // Circumscribed shank and chuck steps. Cutting flutes (0..10 mm)
-    // intentionally excluded. This is a proximity cue, not a safety test.
-    min=Math.min(min,cylinder(r,h,10,25,radius),cylinder(r,h,25,45,4));
-    if(45-h<min)min=Math.min(min,cylinder(r,h,45,58,11),cylinder(r,h,58,69,17.5),
-      cylinder(r,h,69,93,25),cylinder(r,h,93,105,35));
+  for(const cloud of cells){
+    const x=cloud[0]-tx,y=cloud[1]-ty,z=cloud[2]-tz;
+    const h=x*ax+y*ay+z*az, bound=min+10.4;
+    if(h+bound<10)continue;
+    const reach=bound+(h+bound<45?4:h+bound<58?11:h+bound<69?17.5:h+bound<93?25:35);
+    if(x*x+y*y+z*z-h*h>reach*reach)continue;
+    for(let i=3;i<cloud.length;i+=3){
+      const dx=cloud[i]-tx,dy=cloud[i+1]-ty,dz=cloud[i+2]-tz;
+      const height=dx*ax+dy*ay+dz*az;
+      if(10-height>=min)continue;
+      const r=Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-height*height));
+      // Circumscribed shank and chuck steps. Cutting flutes (0..10 mm)
+      // intentionally excluded. This is a proximity cue, not a safety test.
+      min=Math.min(min,cylinder(r,height,10,25,radius),cylinder(r,height,25,45,4));
+      if(45-height<min)min=Math.min(min,cylinder(r,height,45,58,11),cylinder(r,height,58,69,17.5),
+        cylinder(r,height,69,93,25),cylinder(r,height,93,105,35));
+    }
   }
   return min;
 }
